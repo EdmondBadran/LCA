@@ -11,7 +11,7 @@ has reviewed it, and it makes no claim to meet every requirement of the standard
 
 | Step | Effect (kg CO2e) |
 |---|---:|
-| Original workbook, with its double counting fixed | 368.47 |
+| Original workbook, with its double counting fixed | 368.46 |
 | Sea freight was a distance typed as tonne-km | -239.29 |
 | The battery was ten times too large | -43.20 |
 | Display, charger, keyboard and small modules were missing | +46.40 |
