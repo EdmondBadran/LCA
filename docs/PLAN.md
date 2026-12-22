@@ -1,6 +1,8 @@
 # Rebuild plan: laptop life-cycle assessment
 
-Status: **draft, waiting for Edmond's approval**. Written 2026-12-21. Nothing here is built yet.
+Status: **approved by Edmond on 2026-12-21**. Phases 0 to 3 are built and wait for Edmond's review of
+the numbers. Phases 4 to 6 have not started. Sections 2 and 3 hold the estimates made before the
+research; the final values are in `studies/laptop` (135 kg CO2e, not the 148 estimated here).
 
 ## 1. What we are making
 
