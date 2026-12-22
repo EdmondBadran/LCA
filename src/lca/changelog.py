@@ -2,7 +2,7 @@
 
 from dataclasses import dataclass
 
-from lca.impacts import calculate
+from lca.impacts import Result, calculate
 from lca.study import LcaError, Study
 
 
@@ -16,6 +16,7 @@ class Change:
     after: str
     effect: float
     reason: str
+    source: str
 
 
 def explain_changes(original: Study, study: Study) -> list[Change]:
@@ -36,19 +37,24 @@ def explain_changes(original: Study, study: Study) -> list[Change]:
             before = "not counted"
             after = f"{amount(new.amount)} {new.line.unit}"
             effect = new.climate
+            source = f"{new.line.source}, {new.factor.source}"
         elif row["kind"] == "quantity":
             before = f"{amount(old.amount)} {old.line.unit}"
             after = f"{amount(new.amount)} {new.line.unit}"
             effect = (new.amount - old.amount) * old.factor.climate
+            source = new.line.source
         else:
             before = f"{amount(old.factor.climate)} per {old.line.unit}"
             after = f"{amount(new.factor.climate)} per {new.line.unit}"
             # With a new unit the old and new quantities cannot be compared, so the whole
             # difference belongs to the factor.
-            same_unit = old.line.unit == new.line.unit
+            same_unit = unit(old) == unit(new)
             start = new.amount * old.factor.climate if same_unit else old.climate
             effect = new.climate - start
-        changes.append(Change(row["step"], new.line.part, before, after, effect, row["reason"]))
+            source = new.factor.source
+        changes.append(
+            Change(row["step"], new.line.part, before, after, effect, row["reason"], source)
+        )
     return changes
 
 
@@ -70,7 +76,7 @@ def check_all_documented(old_results: dict, new_results: dict, rows: list[dict])
         old = old_results.get(new.line.original_line)
         if old is None:
             raise LcaError(f"line {line_id}: the original has no line {new.line.original_line}")
-        if old.line.unit != new.line.unit:
+        if unit(old) != unit(new):
             actual.append((str(line_id), "factor"))
             continue
         if old.amount != new.amount:
@@ -84,6 +90,11 @@ def check_all_documented(old_results: dict, new_results: dict, rows: list[dict])
     kept = [new.line.original_line for new in new_results.values() if new.line.original_line]
     if sorted(kept) != sorted(old_results):
         raise LcaError("every line of the original must be carried over exactly once")
+
+
+def unit(result: Result) -> str:
+    """The unit without spelling differences: the workbook writes cm^2 for cm2."""
+    return result.line.unit.replace("^", "").lower()
 
 
 def amount(value: float) -> str:

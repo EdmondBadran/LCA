@@ -37,12 +37,12 @@ def build_parser() -> argparse.ArgumentParser:
 
     run = commands.add_parser("run", help="check a study, calculate it and save the tables")
     run.add_argument("study", type=Path)
-    run.add_argument("--out", type=Path, default=Path("out"))
+    run.add_argument("--out", type=Path, help="folder for the results (out/<study>)")
     run.set_defaults(command=run_study)
 
     report = commands.add_parser("report", help="write the full study report as a web page")
     report.add_argument("study", type=Path)
-    report.add_argument("--out", type=Path, default=Path("out"))
+    report.add_argument("--out", type=Path, help="folder for the results (out/<study>)")
     report.add_argument("--runs", type=positive, default=10_000, help="Monte Carlo runs")
     report.set_defaults(command=report_study)
 
@@ -78,6 +78,11 @@ def checked_study(folder: Path) -> Study:
     return study
 
 
+def default_out(study: Study) -> Path:
+    """A folder per study, so that one result does not overwrite another."""
+    return Path("out") / study.folder.resolve().name
+
+
 def run_study(args) -> None:
     study = checked_study(args.study)
     results = calculate(study)
@@ -90,13 +95,14 @@ def run_study(args) -> None:
         share = value / everything if everything else 0
         print(f"  {stage:<14} {value:>8.2f}  {share:>4.0%}")
     print()
-    for path in write_tables(study, args.out):
+    for path in write_tables(study, args.out or default_out(study)):
         print(f"Wrote {path}")
 
 
 def report_study(args) -> None:
     study = checked_study(args.study)
-    print(f"Wrote {write_report(study, args.out, args.runs)}")
+    out = args.out or default_out(study)
+    print(f"Wrote {write_report(study, out, args.runs)}")
 
 
 def import_studies(args) -> None:

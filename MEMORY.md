@@ -32,7 +32,14 @@ assessing products.
 
 2.8 kg CO2e per cm2 is the geometric middle of 1.65 and 4.73, both derived from the Fraunhofer report.
 **Rejected:** the workbook's 5 (above the range); a single published value (none was found that covers
-wafer production and packaging and could be read).
+wafer production and packaging and could be read). The range itself drives the uncertainty, because
+the quality scores alone gave a narrower one than the evidence supports.
+
+## Known gaps are listed, not filled
+
+Small electronic parts, connectors, cooling, soldering and milling losses are left out and named.
+**Rejected:** taking the whole Framework mainboard, memory and storage results. That would push the
+share borrowed from one study even higher and replace the workbook's own chip and board lines.
 
 ## Aluminium uses the world average, 14.8
 

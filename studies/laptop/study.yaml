@@ -13,15 +13,18 @@ boundary: Cradle-to-grave
 service_years: 4
 life_years: 4
 shipped_mass_kg: 3.0
+original_note: The workbook counted its manufacturing lines twice. That formula error is fixed in the starting figure; the workbook itself showed 371.465.
 
 method:
   - "Climate change: greenhouse gases as kg CO2e over 100 years (GWP100), as published by each source."
   - "Energy and water: secondary results. They cover only the lines that have data, and most of those values are unverified estimates from the original workbook."
   - "Recycling: cut-off approach. The laptop carries the cost of waste treatment and takes no credit for recovered metal."
+  - "Cut-off criterion: nothing was left out because it was small. Known gaps are listed in the completeness check."
+  - "Data quality: every value needs a public source that was read, or it is labelled an estimate. Each factor is scored on five quality indicators."
   - "Allocation: none was needed in the foreground. Published factors carry their own allocation choices."
 
 assumptions:
-  - "The shipped mass is 3.0 kg: the parts listed in the inventory, plus 0.25 kg battery, 0.18 kg display and 0.11 kg charger."
+  - "The shipped mass is 3.0 kg: the parts listed in the inventory, plus 0.25 kg battery, 0.18 kg display, 0.11 kg charger and about 0.3 kg (our estimate) for boards, keyboard and other small parts."
   - "The 1.2 kg of aluminium is the author's original figure and is treated as finished mass. A light 13-inch laptop weighs about 1.3 kg in total, so this is high."
   - "Three parts missing from the workbook (display, charger, keyboard and small modules) use results published for the Framework Laptop."
   - "The laptop is used in Germany. The grid is held at its 2025 level for all four years, which is cautious because the grid is getting cleaner."
@@ -31,7 +34,8 @@ assumptions:
 limitations:
   - "Climate change is the only category with full coverage. ISO 14044 expects impact categories that reflect a comprehensive set of issues; toxicity, resource depletion and others are not covered."
   - "Free data for chips, circuit boards and displays is thin. The chip factor is the largest source of uncertainty."
-  - "About a third of the baseline rests on the Framework Laptop study, so comparing the total with that study is not a fully independent check."
+  - "About three quarters of the baseline uses data from one report, the Framework Laptop study: the display, charger, modules, end-of-life, yearly electricity use and the range behind the chip factor. Comparing the total with that study is therefore not an independent check."
+  - "Known gaps all leave something out, so the true result is more likely above this figure than below it."
   - "The uncertainty range covers data quality and quantities. It does not cover choices of method or parts nobody listed."
   - "No independent critical review has been carried out."
 
@@ -39,14 +43,16 @@ completeness:
   - {item: Materials and main components, status: Included, comment: "All ten lines of the workbook are kept, with corrected values."}
   - {item: "Display, charger, keyboard and small modules", status: Added, comment: Missing from the workbook.}
   - {item: Moving parts to the assembly plant, status: Left out, comment: "About 0.4 kg CO2e in the Framework Laptop study."}
-  - {item: Machining the aluminium enclosure, status: Left out, comment: No public data found. The result is slightly low because of it.}
+  - {item: Machining the aluminium enclosure, status: Left out, comment: "No public data found, and metal lost in milling is not counted. Each extra 0.1 kg of primary aluminium would add about 1.5 kg CO2e."}
+  - {item: "Small electronic parts, connectors, fan, heat sink and soldering", status: Left out, comment: "The circuit boards are counted bare. This is probably the largest gap; the Framework study counts these parts inside its mainboard, memory and storage results."}
+  - {item: "Keycaps", status: Possible overlap, comment: "The workbook lists keycaps and mounts together, and the added keyboard module has its own keys. The whole line is 0.7 kg CO2e."}
   - {item: Repairs in the first four years, status: Left out, comment: Assumed to be none.}
   - {item: Use, status: Added, comment: Missing from the workbook although its boundary said cradle-to-grave.}
   - {item: End-of-life, status: Added, comment: Missing from the workbook.}
 
 consistency:
-  - {item: Time, status: Mostly consistent, comment: "Factors date from 2017 to 2026. The battery (2017 to 2018) is the oldest."}
-  - {item: Place, status: Consistent, comment: "Assembly uses the Chinese grid and use the German grid. UK freight factors stand in for global freight."}
+  - {item: Time, status: Mostly consistent, comment: "Factors date from 2017 to 2026. The battery study (published 2019, with data from 2017 and 2018) is the oldest."}
+  - {item: Place, status: Partly consistent, comment: "Assembly uses the Chinese grid and use the German grid. UK factors stand in for Chinese plastic, glass, cardboard and recycled aluminium, and for global freight."}
   - {item: Boundaries of the factors, status: Partly consistent, comment: "Chips include packaging estimated at 30 percent or more; upstream wafer materials are not fully covered."}
   - {item: Recycling rule, status: Consistent, comment: Cut-off is used throughout.}
 

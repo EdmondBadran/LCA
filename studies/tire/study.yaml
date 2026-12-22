@@ -8,6 +8,9 @@ audience: Public
 functional_unit: One 205/55R16 tire, delivered to a car plant
 boundary: Cradle-to-gate, plus delivery
 shipped_mass_kg: 12.0
+method:
+  - "Climate change: greenhouse gases as kg CO2e over 100 years (GWP100), as published by each source."
+  - "Energy and water: secondary results with gaps."
 assumptions:
   - "The tire weighs 12.0 kg, the sum of its materials, and is delivered over 500 km."
 limitations:

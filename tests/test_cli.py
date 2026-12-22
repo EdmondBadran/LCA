@@ -1,4 +1,5 @@
 import csv
+import re
 
 import pytest
 from openpyxl import load_workbook
@@ -66,3 +67,37 @@ def test_import_and_suppliers(tmp_path, capsys):
     assert main(["import", str(workbook), "--out", str(tmp_path)]) == 0
     assert main(["suppliers", str(tmp_path / "suppliers.csv")]) == 0
     assert "Hydro" in capsys.readouterr().out
+
+
+def test_no_report_claims_compliance(tmp_path):
+    for name in ("laptop", "bottle", "tire"):
+        study = str(ROOT / "studies" / name)
+        assert main(["report", study, "--out", str(tmp_path), "--runs", "20"]) == 0
+        page = (tmp_path / "report.html").read_text(encoding="utf-8").lower()
+        assert "compliant" not in page and "certified" not in page
+        assert ("structured following iso" in page) == (name == "laptop")
+
+
+def test_the_printed_change_table_adds_up(tmp_path):
+    main(["report", LAPTOP, "--out", str(tmp_path), "--runs", "20"])
+    page = (tmp_path / "report.html").read_text(encoding="utf-8")
+    table = page.split("What changed from the original workbook")[1].split("</table>")[0]
+    shown = [float(value.replace(",", "")) for value in re.findall(r">([+-]?[\d,]+\.\d+)<", table)]
+    assert sum(shown[:-1]) == pytest.approx(shown[-1], abs=0.03)
+
+
+def test_report_for_an_empty_template(write_study, tmp_path):
+    zero = "line_id,stage,part,factor_id,quantity,unit\n1,Use,Body,STEEL,0,kg\n"
+    folder = write_study(
+        inventory_csv=zero, benchmarks_csv="name,climate,url\nBad,1,javascript:alert(1)\n"
+    )
+    assert main(["report", str(folder), "--out", str(tmp_path), "--runs", "10"]) == 0
+    page = (tmp_path / "report.html").read_text(encoding="utf-8")
+    assert "uncertainty of this figure is unknown" in page
+    assert "javascript:" not in page
+
+
+def test_each_study_gets_its_own_folder(tmp_path, monkeypatch):
+    monkeypatch.chdir(tmp_path)
+    assert main(["run", LAPTOP]) == 0
+    assert (tmp_path / "out" / "laptop" / "results.csv").exists()

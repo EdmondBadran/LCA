@@ -61,3 +61,10 @@ def test_a_dropped_line_is_refused(original):
     study = replace(original, lines=[], changes=[])
     with pytest.raises(LcaError, match="carried over"):
         explain_changes(original, study)
+
+
+def test_a_unit_spelled_differently_does_not_hide_a_quantity(original):
+    old = replace(original, lines=[replace(original.lines[0], unit="kg^2")])
+    study = corrected(original, [row(1, "factor")], quantity=1, unit="kg2", factor_id="GREEN_STEEL")
+    with pytest.raises(LcaError, match="does not match"):
+        explain_changes(old, study)

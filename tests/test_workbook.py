@@ -1,5 +1,5 @@
 import pytest
-from openpyxl import Workbook
+from openpyxl import Workbook, load_workbook
 
 from conftest import ROOT
 from lca.study import LcaError
@@ -36,3 +36,21 @@ def test_a_missing_sheet_is_named(tmp_path):
     Workbook().save(path)
     with pytest.raises(LcaError, match="no sheet named 'Goal & Scope'"):
         import_workbook(path, tmp_path)
+
+
+@pytest.mark.filterwarnings("ignore:Data Validation")
+@pytest.mark.parametrize(
+    ("sheet", "cell", "value", "message"),
+    [
+        ("Inventory", "A3", None, "first cell is empty"),
+        ("Inventory", "A3", "../escape", "folder name"),
+        ("Library", "A3", "same as A2", "listed twice"),
+    ],
+)
+def test_broken_rows_are_named(tmp_path, sheet, cell, value, message):
+    book = load_workbook(FIXTURE)
+    page = next(page for page in book if page.title.strip().lower() == sheet.lower())
+    page[cell] = page["A2"].value if value == "same as A2" else value
+    book.save(tmp_path / "broken.xlsx")
+    with pytest.raises(LcaError, match=message):
+        import_workbook(tmp_path / "broken.xlsx", tmp_path / "out")

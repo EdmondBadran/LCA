@@ -2,7 +2,9 @@
 
 Status: **approved by Edmond on 2026-12-21**. Phases 0 to 3 are built and wait for Edmond's review of
 the numbers. Phases 4 to 6 have not started. Sections 2 and 3 hold the estimates made before the
-research; the final values are in `studies/laptop` (135 kg CO2e, not the 148 estimated here).
+research; the final values are in `studies/laptop` (135 kg CO2e, not the 148 estimated here). Evidence: tests and ruff pass on Python 3.12, the local
+version only; 3.10 and 3.11 run in GitHub Actions after a push. An independent review ran on 2026-12-21
+and its findings were fixed or listed as limits.
 
 ## 1. What we are making
 

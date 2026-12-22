@@ -8,7 +8,7 @@ line_id,kind,step,reason
 14,added,Use stage added,"The boundary said cradle-to-grave, but use was not counted."
 15,added,End-of-life added,"The boundary said cradle-to-grave, but disposal was not counted."
 16,added,End-of-life added,"The boundary said cradle-to-grave, but disposal was not counted."
-6,factor,Chip factor replaced,5 kg CO2e per cm2 is above the published range we could read. 2.8 is its middle.
+6,factor,Chip factor replaced,5 kg CO2e per cm2 is above the range we could derive from a published study. 2.8 is its middle.
 1,factor,Other factors replaced,The world average for primary aluminium is higher than the workbook value.
 2,factor,Other factors replaced,Public UK government factor instead of an unverifiable one.
 3,factor,Other factors replaced,Public UK government factor instead of an unverifiable one.

@@ -8,7 +8,7 @@ from dataclasses import dataclass
 from decimal import ROUND_HALF_UP, Decimal
 from pathlib import Path
 
-from lca.study import number, read_csv
+from lca.study import LcaError, number, read_csv
 
 RENEWABLE_WEIGHT = 0.5
 CERTIFICATION_WEIGHT = 0.3
@@ -26,10 +26,13 @@ def score_suppliers(path: Path) -> list[Score]:
     needed = ("name", "emission_factor", "renewable_percent", "certifications")
     suppliers = []
     for where, row in read_csv(path, needed):
+        renewable = number(row["renewable_percent"], f"{where}: renewable_percent")
+        if not 0 <= renewable <= 100:
+            raise LcaError(f"{where}: renewable_percent must be between 0 and 100")
         suppliers.append((
             row["name"],
             number(row["emission_factor"], f"{where}: emission_factor"),
-            number(row["renewable_percent"], f"{where}: renewable_percent"),
+            renewable,
             len([name for name in row["certifications"].split(";") if name.strip()]),
         ))
     if not suppliers:

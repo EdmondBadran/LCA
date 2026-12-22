@@ -31,6 +31,8 @@ def import_workbook(path: Path, out: Path) -> list[Path]:
     factors = {}
     for where, row in rows(book, "Library"):
         factor_id = text(row[0])
+        if factor_id in factors:
+            raise LcaError(f"{where}: {factor_id} is listed twice")
         factors[factor_id] = {
             "factor_id": factor_id,
             "name": text(row[2]),
@@ -42,6 +44,8 @@ def import_workbook(path: Path, out: Path) -> list[Path]:
 
     products: dict[str, dict] = {}
     for where, row in rows(book, "Inventory"):
+        if any(mark in text(row[0]) for mark in ("/", "\\", ":", "..")):
+            raise LcaError(f"{where}: product id {text(row[0])} cannot be used as a folder name")
         product = products.setdefault(text(row[0]), {"name": text(row[1]), "lines": []})
         factor_id = text(row[5])
         if factor_id not in factors:
@@ -112,16 +116,17 @@ def open_workbook(path: Path):
 
 
 def rows(book, title: str):
-    """Yield ("<sheet> row <n>", cells) until the first row with an empty first cell."""
+    """Yield ("<sheet> row <n>", cells) for every row that has something in its first cell."""
     sheets = {name.strip().lower(): book[name] for name in book.sheetnames}
     if title.lower() not in sheets:
         raise LcaError(f"the workbook has no sheet named '{title}'")
     sheet = sheets[title.lower()]
     cells = sheet.iter_rows(min_row=2, min_col=1, max_col=11, values_only=True)
     for index, row in enumerate(cells, start=2):
-        if not text(row[0]):
-            return
-        yield f"{title} row {index}", row
+        if text(row[0]):
+            yield f"{title} row {index}", row
+        elif any(text(cell) for cell in row):
+            raise LcaError(f"{title} row {index}: the first cell is empty")
 
 
 def text(value) -> str:

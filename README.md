@@ -2,24 +2,24 @@
 
 I started with an Excel workbook that said a 13-inch laptop causes 368 kg CO2e. This project is what
 happened when I took that number seriously. The corrected answer is **135 kg CO2e over four years of
-use**, most likely between 118 and 163.
+use**, with a 95% range of 117 to 167.
 
-The study is structured following ISO 14040 and ISO 14044. It is a screening study: it has not been
-independently reviewed and is not certified.
+The study is structured following ISO 14040 and ISO 14044. It is a screening study, nobody independent
+has reviewed it, and it makes no claim to meet every requirement of the standards.
 
 ## What was wrong with 368
 
 | Step | Effect (kg CO2e) |
 |---|---:|
-| Original workbook, with its double counting fixed | 368.5 |
-| Sea freight was a distance typed as tonne-km | -239.3 |
-| The battery was ten times too large | -43.2 |
-| Display, charger, keyboard and small modules were missing | +46.4 |
-| Use was missing | +20.6 |
-| End-of-life was missing | +1.7 |
-| Chip factor replaced | -26.4 |
-| Other factors replaced with published ones | +7.1 |
-| **This study** | **135.3** |
+| Original workbook, with its double counting fixed | 368.47 |
+| Sea freight was a distance typed as tonne-km | -239.29 |
+| The battery was ten times too large | -43.20 |
+| Display, charger, keyboard and small modules were missing | +46.40 |
+| Use was missing | +20.58 |
+| End-of-life was missing | +1.71 |
+| Chip factor replaced | -26.40 |
+| Other factors replaced with published ones | +7.07 |
+| **This study** | **135.34** |
 
 The report calculates this table from the two sets of data, and stops with an error if a change is not
 explained.
@@ -33,8 +33,10 @@ explained.
 - Flying it to Europe adds 17 kg.
 
 Published results for similar laptops are 161 kg (Apple, 2020) and 200 kg (Fraunhofer IZM for
-Framework, 2022, with five years of use and air freight). About a third of my total uses data from
-the Framework study, so that comparison is not fully independent.
+Framework, 2022). The report explains the gaps. Both flew their laptop, Framework counted five years on
+the US grid, and I leave out small electronic parts, cooling and soldering, so my figure is more likely
+low than high. About three quarters of it uses data from the Framework study, so that comparison is not
+an independent check.
 
 ## Run it
 
@@ -48,7 +50,7 @@ python -m venv .venv
 pip install -e .
 
 lca run studies/laptop          # check, calculate, save results.csv and results.xlsx
-lca report studies/laptop       # write the full study report to out/report.html
+lca report studies/laptop       # write the full report to out/laptop/report.html
 ```
 
 | Command | What it does |
@@ -82,7 +84,7 @@ One rule does most of the work: impact = quantity x factor. On top of that:
 - **Functional unit.** Results are for four years of use. A laptop that lasts six years counts for
   four sixths of its production.
 - **Uncertainty.** Quantities vary between their low and high value. Factors vary according to five
-  data-quality scores (the ecoinvent pedigree matrix). 10,000 random runs give the range.
+  data-quality scores (the ecoinvent pedigree matrix) or a known range. 10,000 random runs give the range.
 - **Fair scenarios.** Every scenario uses the same random draws as the baseline.
 - **Missing data stays missing.** A blank is reported as a gap, never counted as zero.
 
@@ -90,6 +92,7 @@ One rule does most of the work: impact = quantity x factor. On top of that:
 
 - Climate change is the only category with full coverage. Energy and water are partial, and most of
   those values are unverified estimates from the workbook.
+- Known gaps, such as small electronic parts and metal lost in milling, are listed in the report.
 - Free data on chips, circuit boards and displays is thin. The chip factor is my own estimate from a
   published range.
 - The supplier scores use unverified figures and do not judge the companies named.

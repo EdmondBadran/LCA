@@ -36,22 +36,28 @@ tests/             one file per module, plus test_studies.py for the published n
   Coverage is measured as a share of climate impact.
 - **Uncertainty.** Quantities are triangular (low, quantity, high). Factors are lognormal with the
   published value as median; variance is 0.0006 plus the pedigree variances. Energy and water have no
-  uncertainty. The seed is fixed at 14044, so results repeat.
+  uncertainty. A factor with `climate_low` and `climate_high` uses that as its 95% range instead of the
+  scores. The seed is fixed at 14044, so results repeat.
 - **Scenario quantities** keep the old low/high range in proportion unless the scenario gives its own.
 - **Change log.** Compares each line with its `original_line`. Quantity effect uses the old factor,
-  then the factor effect uses the new quantity. A changed unit counts wholly as a factor change. A
+  then the factor effect uses the new quantity. A changed unit counts wholly as a factor change; spelling
+  (`cm^2`, `cm2`) does not count as one. A
   difference missing from `changes.csv`, or listed there but not real, is an error.
 - **Checks.** Errors stop the calculation, also for scenarios. Freight warns when the implied distance
   passes 30,000 km, using `shipped_mass_kg` or else the sum of the lines in kg.
+- **ISO sentence.** The report prints it only when the study has a goal, method, completeness check,
+  consistency check and conclusions. The bottle and tire do not.
+- **Output** goes to `out/<study>` unless `--out` is given.
+- **Unknown keys** in `scenarios.yaml` are errors, so a typo cannot pass as "no change".
 - **Exports.** Text starting with `=`, `+`, `-` or `@` gets a leading apostrophe.
 - **Errors** a user can cause are `LcaError`: one `error:` line, exit code 1.
 
 ## Results now
 
-Laptop 135.34 kg CO2e (95% range 118 to 163), bottle 0.166, tire 30.13. Originals: 368.465, 0.6285,
+Laptop 135.34 kg CO2e (95% range 117 to 167), bottle 0.166, tire 30.13. Originals: 368.465, 0.6285,
 34.395.
 
 ## Not done
 
-The animated website and `lca site`, the plain-English walkthrough, publishing. No independent
+Energy and water corrections are not itemised in the change log. The animated website and `lca site`, the plain-English walkthrough, publishing. No independent
 critical review. Nobody has checked the study against the text of the ISO standards themselves.

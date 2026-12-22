@@ -5,7 +5,7 @@ import yaml
 from pytest import approx
 
 from conftest import ROOT
-from lca.changelog import explain_changes
+from lca.changelog import by_step, explain_changes
 from lca.checks import check_study
 from lca.impacts import by_stage, calculate, largest, total
 from lca.scenarios import all_versions
@@ -56,6 +56,44 @@ def test_laptop_by_hand(laptop):
     assert climate(laptop) == approx(135.34, abs=0.005)
 
 
+def test_scenarios_by_hand(laptop):
+    baseline = climate(laptop)
+    use = 15.4 * 4 * 0.334117
+    new_battery = 0.06 * 72.87
+    expected = {
+        "baseline": baseline,
+        "recycled": baseline - 1.2 * (14.8 - 0.99359114),
+        "clean_assembly": baseline - 5 * (0.528278 - 0.028073),
+        "longer_life": (baseline - use + new_battery) * 4 / 6 + use,
+        "air_freight": baseline + 27.759 * 0.66646 - 54.618 * 0.01977,
+    }
+    actual = {name: climate(study) for name, study in all_versions(laptop).items()}
+    actual.pop("combined")
+    assert actual == approx(expected)
+
+
+@pytest.mark.parametrize(
+    ("name", "parts"),
+    [
+        ("bottle", [0.045 * 2.8, 0.003 * 2.57525292, 0.0015 * 2.91494602, 0.12 * 0.210839,
+                    3 * 0.00019130156, 0.0495 * 500 / 1000 * 0.09634]),
+        ("tire", [3.5 * 2.1, 4.1 * 2.4, 2.5 * 2.9, 1.5 * 2.2, 0.4 * 3.2, 2.5 * 0.210839,
+                  12 * 500 / 1000 * 0.09634]),
+    ],
+)
+def test_small_examples_by_hand(name, parts):
+    study = load_study(STUDIES / name)
+    assert [result.climate for result in calculate(study)] == approx(parts)
+
+
+def test_laptop_corrections_by_hand(laptop):
+    steps = by_step(explain_changes(load_original(laptop), laptop))
+    # Ship and truck: the change in tonne-km at the workbook's factors of 0.012 and 0.09.
+    assert steps["Freight corrected"] == approx((54.618 - 20000) * 0.012 + (2.07 - 1.5) * 0.09)
+    assert steps["Battery size corrected"] == approx((0.06 - 0.6) * 80)
+    assert steps["Chip factor replaced"] == approx(12 * (2.8 - 5))
+
+
 def test_air_freight_is_mass_times_distance(laptop):
     line = next(s for s in laptop.scenarios if s["id"] == "air_freight")["lines"][0]
     assert line["quantity"] == approx(3.0 * 9253 / 1000)
@@ -97,8 +135,12 @@ def test_the_written_conclusions_are_true(laptop):
     assert min(single, key=single.get) == "longer_life"
     assert change["air_freight"] == approx(-change["recycled"], rel=0.1)
 
-    borrowed = [r.climate for r in results if r.factor.source == "framework2022"]
-    assert 0.32 < sum(borrowed) / baseline < 0.37  # "about a third" in the limitations
+    # "About three quarters" in the limitations. The chip range comes from the same report.
+    borrowed = [
+        result.climate for result in results
+        if {result.factor.source, result.line.source} & {"framework2022", "chips"}
+    ]
+    assert 0.72 < sum(borrowed) / baseline < 0.78
 
 
 def test_no_compliance_claims():

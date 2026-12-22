@@ -39,6 +39,7 @@ class Factor:
     climate: float
     energy: float | None = None
     water: float | None = None
+    climate_range: tuple[float, float] | None = None  # known 95% range, used before the scores
     region: str = ""
     year: str = ""
     source: str = ""
@@ -152,11 +153,13 @@ def load_original(study: Study) -> Study | None:
 
 
 def read_factor(row: dict, where: str) -> Factor:
+    climate = number(row["climate"], f"{where}: climate")
     return Factor(
         id=row["factor_id"],
         name=row.get("name") or row["factor_id"],
         unit=row["unit"],
-        climate=number(row["climate"], f"{where}: climate"),
+        climate=climate,
+        climate_range=read_range(row, climate, where),
         energy=optional_number(row.get("energy"), f"{where}: energy"),
         water=optional_number(row.get("water"), f"{where}: water"),
         region=row.get("region", ""),
@@ -166,6 +169,16 @@ def read_factor(row: dict, where: str) -> Factor:
         quality=read_quality(row.get("quality", ""), where),
         note=row.get("note", ""),
     )
+
+
+def read_range(row: dict, climate: float, where: str) -> tuple[float, float] | None:
+    low = optional_number(row.get("climate_low"), f"{where}: climate_low")
+    high = optional_number(row.get("climate_high"), f"{where}: climate_high")
+    if low is None and high is None:
+        return None
+    if low is None or high is None or not 0 < low <= climate <= high:
+        raise LcaError(f"{where}: climate must lie between climate_low and climate_high")
+    return low, high
 
 
 def read_quality(text: str, where: str) -> tuple[int, ...]:
@@ -273,7 +286,7 @@ def read_yaml(path: Path):
         return yaml.safe_load(path.read_text(encoding="utf-8"))
     except FileNotFoundError:
         raise LcaError(f"file not found: {path}") from None
-    except (yaml.YAMLError, UnicodeDecodeError) as error:
+    except (yaml.YAMLError, ValueError) as error:
         reason = str(error).splitlines()[0]
         raise LcaError(f"cannot read {path.name}: {reason}") from None
 

@@ -1,20 +1,20 @@
-factor_id,name,unit,climate,energy,water,region,year,source,energy_water_source,quality,note
-ALU_PRIMARY,"Aluminium, primary",kg,14.8,200,18,World,2023,iai2024,workbook,1 1 2 2 2,World average from the industry body. The workbook used 9.2.
-ALU_RECYCLED,"Aluminium, recycled",kg,0.99359114,15,3,UK,2026,defra2026,workbook,2 2 1 2 3,"Aluminium cans and foil, closed-loop source; stands in for enclosure alloy"
-PLASTIC,"Plastic, rigid, average",kg,3.35196455,90,4,UK,2026,defra2026,workbook,2 2 1 2 3,"Average rigid plastic including forming, used for ABS"
-GLASS,"Glass, primary",kg,1.40276667,16,2,UK,2026,defra2026,workbook,2 2 1 2 4,General glass; display glass is likely higher
-BATTERY,"Lithium-ion battery, NMC111",kWh capacity,72.87,1125.31,752.16,US grid,2019,dai2019,dai2019,2 3 3 3 4,Car battery pack; stands in for a laptop battery
-PCB,"Circuit board, 10 layers",m2,179,,,China,2023,pcb2026,,2 4 2 2 3,"One company report of 16.6347 kg CO2e per square foot, as cited in the review"
-CHIPS,"Chips, front-end and packaging",cm2,2.8,80,10,World,2022,chips,workbook,4 4 2 3 4,"Middle (geometric) of a published range of 1.65 to 4.73. See the source entry."
-DISPLAY,"Display module, 13.5 inch",piece,36.2,,,Taiwan,2022,framework2022,,3 3 2 2 3,Panel modelled from one maker's company report
-CHARGER,Laptop charger,piece,2.06,,,World,2022,framework2022,,2 3 2 2 3,External power supply of 0.113 kg
-MODULES,"Keyboard, touchpad, speaker, wireless and antenna",set,8.14,,,World,2022,framework2022,,2 3 2 2 3,"4.14 + 2.01 + 0.15 + 0.93 + 0.69 + 0.22 (antenna, audio jack last)"
-GRID_CN,"Electricity, China",kWh,0.528278,9.0,,China,2025,ember2025,pirson2022,2 1 1 1 1,Energy uses a primary energy factor of 2.5
-GRID_NO,"Electricity, Norway",kWh,0.028073,6.84,,Norway,2025,ember2025,eu2023,2 1 1 1 1,Energy uses the EU default primary energy factor of 1.9
-GRID_DE,"Electricity, Germany",kWh,0.334117,6.84,,Germany,2025,ember2025,eu2023,2 1 1 1 1,Energy uses the EU default primary energy factor of 1.9
-CARDBOARD,"Cardboard, primary",kg,1.19823866,10,5,UK,2026,defra2026,workbook,2 2 1 2 2,
-SHIP,"Container ship, average",tonne-km,0.01977,0.2,,World,2026,defra2026,workbook,2 2 1 2 2,0.01612 for the ship plus 0.00365 for producing its fuel
-TRUCK,"Truck over 33 t, average load",tonne-km,0.09634,1.2,,UK,2026,defra2026,workbook,2 2 1 2 2,0.07835 for the truck plus 0.01799 for producing its fuel
-AIR,"Long-haul air freight",tonne-km,0.66646,,,World,2026,defra2026,,2 2 1 2 2,"0.5313 for the flight plus 0.13516 for producing its fuel, without high-altitude effects"
-EOL_DEVICE,"Shredding, sorting and burning plastics",kg,0.685,,,World,2022,framework2022,,3 3 2 3 3,0.97 kg CO2e for 1.416 kg of laptop and charger
-EOL_CARDBOARD,Cardboard recycling collection,kg,0.00465358,,,UK,2026,defra2026,,2 2 1 2 2,
+factor_id,name,unit,climate,climate_low,climate_high,energy,water,region,year,source,energy_water_source,quality,note
+ALU_PRIMARY,"Aluminium, primary",kg,14.8,,,200,18,World,2023,iai2024,workbook,1 1 2 2 2,World average from the industry body. The workbook used 9.2.
+ALU_RECYCLED,"Aluminium, recycled",kg,0.99359114,,,15,3,UK,2026,defra2026,workbook,2 2 1 2 3,"Aluminium cans and foil, closed-loop source; stands in for enclosure alloy"
+PLASTIC,"Plastic, rigid, average",kg,3.35196455,,,90,4,UK,2026,defra2026,workbook,2 2 1 2 3,"Average rigid plastic including forming, used for ABS"
+GLASS,"Glass, primary",kg,1.40276667,,,16,2,UK,2026,defra2026,workbook,2 2 1 2 4,General glass; display glass is likely higher
+BATTERY,"Lithium-ion battery, NMC111",kWh capacity,72.87,,,1125.31,752.16,US grid,2019,dai2019,dai2019,2 3 3 3 4,Car battery pack; stands in for a laptop battery
+PCB,"Circuit board, 10 layers",m2,179,,,,,China,2023,pcb2026,,2 4 2 2 3,"One company report of 16.6347 kg CO2e per square foot, as cited in the review"
+CHIPS,"Chips, front-end and packaging",cm2,2.8,1.65,4.73,80,10,World,2022,chips,workbook,4 4 2 3 4,Middle (geometric) of a range of 1.65 to 4.73 that we derived. See the source entry.
+DISPLAY,"Display module, 13.5 inch",piece,36.2,,,,,Taiwan,2022,framework2022,,3 3 2 2 3,Panel modelled from one maker's company report
+CHARGER,Laptop charger,piece,2.06,,,,,World,2022,framework2022,,2 3 2 2 3,External power supply of 0.113 kg
+MODULES,"Keyboard, touchpad, speaker, wireless and antenna",set,8.14,,,,,World,2022,framework2022,,2 3 2 2 3,"4.14 + 2.01 + 0.15 + 0.93 + 0.69 + 0.22 (antenna, audio jack last)"
+GRID_CN,"Electricity, China",kWh,0.528278,,,9.0,,China,2025,ember2025,pirson2022,2 1 1 1 1,Energy uses a primary energy factor of 2.5
+GRID_NO,"Electricity, Norway",kWh,0.028073,,,6.84,,Norway,2025,ember2025,eu2023,2 1 1 1 1,Energy uses the EU default primary energy factor of 1.9
+GRID_DE,"Electricity, Germany",kWh,0.334117,,,6.84,,Germany,2025,ember2025,eu2023,2 1 1 1 1,Energy uses the EU default primary energy factor of 1.9
+CARDBOARD,"Cardboard, primary",kg,1.19823866,,,10,5,UK,2026,defra2026,workbook,2 2 1 2 2,
+SHIP,"Container ship, average",tonne-km,0.01977,,,0.2,,World,2026,defra2026,workbook,2 2 1 2 2,0.01612 for the ship plus 0.00365 for producing its fuel
+TRUCK,"Truck over 33 t, average load",tonne-km,0.09634,,,1.2,,UK,2026,defra2026,workbook,2 2 1 2 2,0.07835 for the truck plus 0.01799 for producing its fuel
+AIR,Long-haul air freight,tonne-km,0.66646,,,,,World,2026,defra2026,,2 2 1 2 2,"0.5313 for the flight plus 0.13516 for producing its fuel, without high-altitude effects"
+EOL_DEVICE,"Shredding, sorting and burning plastics",kg,0.685,,,,,World,2022,framework2022,,3 3 2 3 3,0.97 kg CO2e for 1.416 kg of laptop and charger
+EOL_CARDBOARD,Cardboard recycling collection,kg,0.00465358,,,,,UK,2026,defra2026,,2 2 1 2 2,

@@ -2,7 +2,7 @@
 
 Two things are uncertain on every line. The quantity lies in a triangle between its low and high
 value. The factor follows a lognormal curve whose width comes from its five data-quality scores
-(the pedigree matrix used by the ecoinvent database).
+(the pedigree matrix used by the ecoinvent database), or from a range when one is known.
 """
 
 import math
@@ -50,6 +50,9 @@ class Swing:
 
 def spread_of(factor: Factor) -> float:
     """Standard deviation of the factor's logarithm. Unscored factors do not vary."""
+    if factor.climate_range:
+        low, high = factor.climate_range
+        return math.log(high / low) / (2 * 1.96)  # 95% of a bell curve is 1.96 sd each way
     if not factor.quality:
         return 0.0
     tables = QUALITY_VARIANCE.values()

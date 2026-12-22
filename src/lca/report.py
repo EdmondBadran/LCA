@@ -6,6 +6,7 @@ from pathlib import Path
 
 from jinja2 import Environment, PackageLoader
 from openpyxl import Workbook
+from openpyxl.cell.cell import ILLEGAL_CHARACTERS_RE
 from openpyxl.styles import Font
 
 from lca.changelog import by_step, explain_changes
@@ -71,6 +72,8 @@ def write_tables(study: Study, out: Path) -> list[Path]:
 
 def safe_text(value):
     """Stop a spreadsheet from running text in a data file as a formula."""
+    if isinstance(value, str):
+        value = ILLEGAL_CHARACTERS_RE.sub("", value)
     if isinstance(value, str) and value.startswith(("=", "+", "-", "@")):
         return "'" + value
     return value
@@ -95,6 +98,8 @@ def gather(study: Study, runs: int = 10_000) -> dict:
     ]
     original = load_original(study)
     changes = explain_changes(original, study) if original else []
+    # Only a study that has all four phases may say it follows the ISO structure.
+    iso_parts = ("goal", "method", "completeness", "consistency", "conclusions")
     return {
         "study": study,
         "results": results,
@@ -112,6 +117,7 @@ def gather(study: Study, runs: int = 10_000) -> dict:
         "steps": by_step(changes),
         "warnings": [issue.message for issue in check_study(study)],
         "units": UNITS,
+        "follows_iso": all(study.info.get(part) for part in iso_parts),
     }
 
 
@@ -121,6 +127,9 @@ def write_report(study: Study, out: Path, runs: int = 10_000) -> Path:
     )
     environment.filters["num"] = readable
     environment.filters["signed"] = lambda value: f"{value:+,.1f}".replace("-", "\u2212")
+    environment.filters["share"] = lambda value, whole: 100 * value / whole if whole else 0
+    environment.filters["exact"] = exact
+    environment.tests["web_link"] = lambda url: str(url).startswith(("https://", "http://"))
     page = environment.get_template("report.html.j2").render(
         **gather(study, runs), written=datetime.date.today().isoformat()
     )
@@ -128,6 +137,12 @@ def write_report(study: Study, out: Path, runs: int = 10_000) -> Path:
     path = out / "report.html"
     path.write_text(page, encoding="utf-8")
     return path
+
+
+def exact(value: float, whole: float, sign: bool = False) -> str:
+    """Enough decimals that a column adds up: two for a large total, three for a small one."""
+    decimals = 2 if abs(whole) >= 10 else 3
+    return f"{value:{'+' if sign else ''},.{decimals}f}"
 
 
 def readable(value: float) -> str:
