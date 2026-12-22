@@ -147,3 +147,25 @@ def test_no_compliance_claims():
     for path in STUDIES.rglob("*.yaml"):
         text = str(yaml.safe_load(path.read_text(encoding="utf-8"))).lower()
         assert "compliant" not in text and "certified" not in text
+
+
+def test_the_walkthrough_quotes_the_study(laptop):
+    text = (ROOT / "docs" / "WALKTHROUGH.md").read_text(encoding="utf-8")
+    versions = all_versions(laptop)
+    baseline = climate(laptop)
+    for name, option in [
+        ("longer_life", "Six-year life, with one new battery"),
+        ("recycled", "Recycled aluminium"),
+        ("clean_assembly", "Low-carbon assembly"),
+        ("air_freight", "Air freight instead of sea"),
+    ]:
+        kg = climate(versions[name])
+        change = kg - baseline
+        digits = 0 if abs(change) >= 10 else 1
+        assert f"| {option} | {kg:.0f} | {change:+.{digits}f} |" in text
+    top = largest(calculate(laptop), 4)
+    assert all(f"| {result.climate:.1f} |" in text for result in top)
+    assert f"these four are {100 * sum(r.climate for r in top) / baseline:.0f}%" in text
+    assert f"**{baseline:.0f} kg CO2e**" in text
+    chips = sensitivity(laptop)[0]
+    assert f"between {chips.low:.0f}\nand {chips.high:.0f}" in text

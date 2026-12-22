@@ -1,7 +1,8 @@
 # What the system is
 
 Present tense, no history. Reasons are in [MEMORY.md](MEMORY.md); the plan and its open phases are in
-[docs/PLAN.md](docs/PLAN.md); user instructions are in [README.md](README.md).
+[docs/PLAN.md](docs/PLAN.md); user instructions are in [README.md](README.md), and
+[docs/WALKTHROUGH.md](docs/WALKTHROUGH.md) explains the study in plain English (a test checks its numbers).
 
 ## Stack
 

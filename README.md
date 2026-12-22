@@ -5,7 +5,8 @@ formulas was fixed (it showed 371). This project is what happened when I took th
 use**, with a 95% range of 117 to 167.
 
 **[See the animated study](https://edmondbadran.github.io/LCA/)**, or
-[assess your own product](https://edmondbadran.github.io/LCA/download.html).
+[assess your own product](https://edmondbadran.github.io/LCA/download.html). New to life-cycle
+assessment? Read the [walkthrough](docs/WALKTHROUGH.md), ten minutes in plain English.
 
 The study is structured following ISO 14040 and ISO 14044. It is a screening study, nobody independent
 has reviewed it, and it makes no claim to meet every requirement of the standards.
