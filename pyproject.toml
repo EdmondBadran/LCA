@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "lca-tool"
 version = "1.0.0"
-description = "A laptop life-cycle assessment, from spreadsheet to full study."
+description = "Life-cycle assessment for any product, with a full laptop study."
 readme = "README.md"
 requires-python = ">=3.10"
 license = { text = "MIT" }
@@ -53,7 +53,7 @@ lca = "lca.cli:main"
 where = ["src"]
 
 [tool.setuptools.package-data]
-lca = ["templates/*"]
+lca = ["templates/*", "library/*.csv", "library/*/*"]
 
 [tool.ruff]
 line-length = 100

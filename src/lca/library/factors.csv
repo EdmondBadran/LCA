@@ -1,0 +1,87 @@
+factor_id,group,name,unit,climate,climate_low,climate_high,region,year,source,quality,note
+ALU_PRIMARY,Metals,"Aluminium, primary",kg,14.8,,,World,2023,iai2024,1 1 2 2 2,World average from the industry body
+ALU_RECYCLED,Metals,"Aluminium, recycled",kg,0.99359114,,,UK,2026,defra2026,2 2 1 2 3,"Cans and foil, closed-loop source"
+STEEL,Metals,"Steel, primary",kg,2.86158251,,,UK,2026,defra2026,2 2 1 2 3,Can steel; stands in for other mild steel
+STEEL_RECYCLED,Metals,"Steel, recycled",kg,1.82158251,,,UK,2026,defra2026,2 2 1 2 3,"Can steel, closed-loop source"
+METAL_MIX,Metals,"Metals, construction average",kg,3.82194858,,,UK,2026,defra2026,2 2 1 2 3,
+PLASTIC,Plastics,"Plastic, rigid, average",kg,3.35196455,,,UK,2026,defra2026,2 2 1 2 2,
+FILM,Plastics,"Plastic film, average",kg,2.91494602,,,UK,2026,defra2026,2 2 1 2 2,
+HDPE,Plastics,HDPE,kg,3.0928927,,,UK,2026,defra2026,2 2 1 2 2,Includes forming
+LDPE,Plastics,LDPE,kg,2.96359114,,,UK,2026,defra2026,2 2 1 2 2,Includes forming
+PET_FORMED,Plastics,"PET, formed",kg,3.86158251,,,UK,2026,defra2026,2 2 1 2 2,Includes forming
+PP,Plastics,"Polypropylene, formed",kg,2.57525292,,,UK,2026,defra2026,2 2 1 2 2,Includes forming
+PS,Plastics,Polystyrene,kg,4.37438685,,,UK,2026,defra2026,2 2 1 2 2,Includes forming
+PVC,Plastics,PVC,kg,2.94243735,,,UK,2026,defra2026,2 2 1 2 2,Includes forming
+PET_RECYCLED,Plastics,"PET, recycled",kg,2.21158251,,,UK,2026,defra2026,2 2 1 2 2,Includes forming
+PLASTIC_RECYCLED,Plastics,"Plastic, average, recycled",kg,1.57306661,,,UK,2026,defra2026,2 2 1 2 2,
+CARDBOARD,"Paper, wood and textiles","Cardboard, primary",kg,1.19823866,,,UK,2026,defra2026,2 2 1 2 2,
+CARDBOARD_RECYCLED,"Paper, wood and textiles","Cardboard, recycled",kg,1.09662766,,,UK,2026,defra2026,2 2 1 2 2,
+PAPER,"Paper, wood and textiles","Paper, primary",kg,1.34359114,,,UK,2026,defra2026,2 2 1 2 2,
+PAPER_RECYCLED,"Paper, wood and textiles","Paper, recycled",kg,1.04859114,,,UK,2026,defra2026,2 2 1 2 2,
+WOOD,"Paper, wood and textiles",Wood,kg,0.26950416,,,UK,2026,defra2026,2 2 1 2 2,Carbon stored in the wood is not credited
+TEXTILE,"Paper, wood and textiles",Clothing and textiles,kg,22.31,,,UK,2026,defra2026,2 2 1 2 3,
+GLASS,Glass and building materials,"Glass, primary",kg,1.40276667,,,UK,2026,defra2026,2 2 1 2 4,General glass
+GLASS_RECYCLED,Glass and building materials,"Glass, recycled",kg,0.82318954,,,UK,2026,defra2026,2 2 1 2 2,
+CONCRETE,Glass and building materials,Concrete,kg,0.11880307,,,UK,2026,defra2026,2 2 1 2 2,
+BRICKS,Glass and building materials,Bricks,kg,0.24180307,,,UK,2026,defra2026,2 2 1 2 2,
+INSULATION,Glass and building materials,Insulation,kg,1.86180307,,,UK,2026,defra2026,2 2 1 2 2,
+PLASTERBOARD,Glass and building materials,Plasterboard,kg,0.12005,,,UK,2026,defra2026,2 2 1 2 2,
+AGGREGATES,Glass and building materials,Sand and gravel,kg,0.00780307,,,UK,2026,defra2026,2 2 1 2 2,
+ASPHALT,Glass and building materials,Asphalt,kg,0.03921249,,,UK,2026,defra2026,2 2 1 2 2,
+TYRES,Other products,Tyres,kg,3.3355719,,,UK,2026,defra2026,2 2 1 2 2,
+FOOD,Other products,"Food and drink, average",kg,3.70140359,,,UK,2026,defra2026,2 2 1 2 4,Very rough average; use a specific value if you can
+BATTERY,Electronics,"Lithium-ion battery, NMC111",kWh capacity,72.87,,,US grid,2019,dai2019,2 3 3 3 4,Car battery pack
+BATTERY_KG,Electronics,"Lithium-ion battery, by weight",kg,6.308,,,UK,2026,defra2026,2 2 1 2 3,
+BATTERY_ALKALINE,Electronics,Alkaline battery,kg,4.63347826,,,UK,2026,defra2026,2 2 1 2 2,
+PCB,Electronics,"Circuit board, 10 layers",m2,179,,,China,2023,pcb2026,2 4 2 2 3,"Bare board, from one company report"
+CHIPS,Electronics,"Chips, front-end and packaging",cm2,2.8,1.65,4.73,World,2022,chips,4 4 2 3 4,"Middle of a wide range. Area of the silicon, not of the package"
+DEVICE_SMALL,Electronics,"Small electrical item, complete",kg,5.64794563,,,UK,2026,defra2026,2 2 1 2 4,Whole product by weight; do not add its parts as well
+DEVICE_IT,Electronics,"IT equipment, complete",kg,24.86547556,,,UK,2026,defra2026,2 2 1 2 4,Whole product by weight; do not add its parts as well
+GRID_WORLD,Electricity,"Electricity, world average",kWh,0.458957,,,World,2025,ember2025,2 1 1 1 1,"Generation, without grid losses"
+GRID_EU,Electricity,"Electricity, EU",kWh,0.210839,,,EU,2025,ember2025,2 1 1 1 1,"Generation, without grid losses"
+GRID_AT,Electricity,"Electricity, Austria",kWh,0.116605,,,Austria,2025,ember2025,2 1 1 1 1,"Generation, without grid losses"
+GRID_AU,Electricity,"Electricity, Australia",kWh,0.517956,,,Australia,2025,ember2025,2 1 1 1 1,"Generation, without grid losses"
+GRID_BE,Electricity,"Electricity, Belgium",kWh,0.151262,,,Belgium,2025,ember2025,2 1 1 1 1,"Generation, without grid losses"
+GRID_BR,Electricity,"Electricity, Brazil",kWh,0.109218,,,Brazil,2025,ember2025,2 1 1 1 1,"Generation, without grid losses"
+GRID_CA,Electricity,"Electricity, Canada",kWh,0.191587,,,Canada,2025,ember2025,2 1 1 1 1,"Generation, without grid losses"
+GRID_CN,Electricity,"Electricity, China",kWh,0.528278,,,China,2025,ember2025,2 1 1 1 1,"Generation, without grid losses"
+GRID_DE,Electricity,"Electricity, Germany",kWh,0.334117,,,Germany,2025,ember2025,2 1 1 1 1,"Generation, without grid losses"
+GRID_DK,Electricity,"Electricity, Denmark",kWh,0.111962,,,Denmark,2025,ember2025,2 1 1 1 1,"Generation, without grid losses"
+GRID_ES,Electricity,"Electricity, Spain",kWh,0.154064,,,Spain,2025,ember2025,2 1 1 1 1,"Generation, without grid losses"
+GRID_FI,Electricity,"Electricity, Finland",kWh,0.058752,,,Finland,2025,ember2025,2 1 1 1 1,"Generation, without grid losses"
+GRID_FR,Electricity,"Electricity, France",kWh,0.041224,,,France,2025,ember2025,2 1 1 1 1,"Generation, without grid losses"
+GRID_GB,Electricity,"Electricity, United Kingdom",kWh,0.218001,,,United Kingdom,2025,ember2025,2 1 1 1 1,"Generation, without grid losses"
+GRID_IN,Electricity,"Electricity, India",kWh,0.66568,,,India,2025,ember2025,2 1 1 1 1,"Generation, without grid losses"
+GRID_IT,Electricity,"Electricity, Italy",kWh,0.284948,,,Italy,2025,ember2025,2 1 1 1 1,"Generation, without grid losses"
+GRID_JP,Electricity,"Electricity, Japan",kWh,0.473735,,,Japan,2025,ember2025,2 1 1 1 1,"Generation, without grid losses"
+GRID_KR,Electricity,"Electricity, South Korea",kWh,0.417659,,,South Korea,2025,ember2025,2 1 1 1 1,"Generation, without grid losses"
+GRID_MX,Electricity,"Electricity, Mexico",kWh,0.481442,,,Mexico,2025,ember2025,2 1 1 1 1,"Generation, without grid losses"
+GRID_NL,Electricity,"Electricity, Netherlands",kWh,0.253645,,,Netherlands,2025,ember2025,2 1 1 1 1,"Generation, without grid losses"
+GRID_NO,Electricity,"Electricity, Norway",kWh,0.028073,,,Norway,2025,ember2025,2 1 1 1 1,"Generation, without grid losses"
+GRID_PL,Electricity,"Electricity, Poland",kWh,0.590814,,,Poland,2025,ember2025,2 1 1 1 1,"Generation, without grid losses"
+GRID_PT,Electricity,"Electricity, Portugal",kWh,0.1278,,,Portugal,2025,ember2025,2 1 1 1 1,"Generation, without grid losses"
+GRID_SE,Electricity,"Electricity, Sweden",kWh,0.035579,,,Sweden,2025,ember2025,2 1 1 1 1,"Generation, without grid losses"
+GRID_CH,Electricity,"Electricity, Switzerland",kWh,0.039049,,,Switzerland,2025,ember2025,2 1 1 1 1,"Generation, without grid losses"
+GRID_TR,Electricity,"Electricity, Türkiye",kWh,0.475776,,,Türkiye,2025,ember2025,2 1 1 1 1,"Generation, without grid losses"
+GRID_TW,Electricity,"Electricity, Taiwan",kWh,0.633584,,,Taiwan,2025,ember2025,2 1 1 1 1,"Generation, without grid losses"
+GRID_US,Electricity,"Electricity, United States",kWh,0.384403,,,United States,2025,ember2025,2 1 1 1 1,"Generation, without grid losses"
+GRID_VN,Electricity,"Electricity, Viet Nam",kWh,0.458945,,,Viet Nam,2025,ember2025,2 1 1 1 1,"Generation, without grid losses"
+GRID_ZA,Electricity,"Electricity, South Africa",kWh,0.698914,,,South Africa,2025,ember2025,2 1 1 1 1,"Generation, without grid losses"
+GAS,"Heat, fuel and water","Natural gas, burned",kWh,0.21252,,,UK,2026,defra2026,2 2 1 2 2,Includes producing the gas
+DIESEL,"Heat, fuel and water","Diesel, burned",L,3.28564,,,UK,2026,defra2026,2 2 1 2 2,Includes producing the fuel
+PETROL,"Heat, fuel and water","Petrol, burned",L,2.96036,,,UK,2026,defra2026,2 2 1 2 2,Includes producing the fuel
+WATER,"Heat, fuel and water",Tap water,L,0.0001913016,,,UK,2026,defra2026,2 2 1 2 2,
+TRUCK,Transport,"Truck over 33 t, average load",tonne-km,0.09634,,,UK,2026,defra2026,2 2 1 2 2,Includes producing the fuel
+TRUCK_SMALL,Transport,"Small truck, 3.5 to 7.5 t",tonne-km,0.66297,,,UK,2026,defra2026,2 2 1 2 2,Includes producing the fuel
+TRUCK_AVERAGE,Transport,"Truck, average of all sizes",tonne-km,0.12715,,,UK,2026,defra2026,2 2 1 2 2,Includes producing the fuel
+RAIL,Transport,Freight train,tonne-km,0.03274,,,UK,2026,defra2026,2 2 1 2 2,Includes producing the fuel
+SHIP,Transport,"Container ship, average",tonne-km,0.01977,,,World,2026,defra2026,2 2 1 2 2,Includes producing the fuel
+AIR,Transport,Long-haul air freight,tonne-km,0.66646,,,World,2026,defra2026,2 2 1 2 2,"Includes producing the fuel, without high-altitude effects"
+EOL_CARDBOARD,Waste and recycling,Cardboard recycling collection,kg,0.00465358,,,UK,2026,defra2026,2 2 1 2 2,Collection only; the recycled material's next user carries the recycling
+EOL_RECYCLE,Waste and recycling,"Collection for recycling, any material",kg,0.00465358,,,UK,2026,defra2026,2 2 1 2 2,Collection only; the recycled material's next user carries the recycling
+EOL_BURN,Waste and recycling,Collection for burning with energy recovery,kg,0.00465358,,,UK,2026,defra2026,2 2 1 2 2,Collection and transport only. Burning with energy recovery is counted with the energy user.
+EOL_LANDFILL_INERT,Waste and recycling,"Landfill: metal, glass or plastic",kg,0.00900687,,,UK,2026,defra2026,2 2 1 2 2,Includes transport to the site
+EOL_LANDFILL_PAPER,Waste and recycling,Landfill: paper and cardboard,kg,1.16451317,,,UK,2026,defra2026,2 2 1 2 2,Includes methane from the site
+EOL_LANDFILL_WOOD,Waste and recycling,Landfill: wood,kg,0.92536725,,,UK,2026,defra2026,2 2 1 2 2,Includes methane from the site
+EOL_LANDFILL_MIXED,Waste and recycling,Landfill: mixed household waste,kg,0.49728993,,,UK,2026,defra2026,2 2 1 2 2,Includes methane from the site
+EOL_DEVICE,Waste and recycling,"Electronics: shredding, sorting, burning plastics",kg,0.685,,,World,2022,framework2022,3 3 2 3 3,From one laptop study

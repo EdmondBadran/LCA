@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Life-cycle assessment</title>
+<style>
+{% include "app.css" %}
+</style>
+</head>
+<body>
+<a class="skip" href="#work">Skip to the study</a>
+<header class="top">
+  <label class="product"><span>Product</span><input id="name" data-field="name" placeholder="Name your product" autocomplete="off"></label>
+  <p id="saved" role="status"></p>
+  <div class="actions">
+    <button type="button" id="new">New</button>
+    <button type="button" id="open">Open</button>
+    <button type="button" id="save" class="main">Save</button>
+  </div>
+</header>
+
+<nav class="steps" aria-label="Phases of the study">
+  <button type="button" data-step="1"><b>1</b> Goal and scope <small></small></button>
+  <button type="button" data-step="2"><b>2</b> Inventory <small></small></button>
+  <button type="button" data-step="3"><b>3</b> Impact <small></small></button>
+  <button type="button" data-step="4"><b>4</b> Interpretation <small></small></button>
+</nav>
+
+<div class="desk">
+  <main id="work" tabindex="-1"></main>
+  <aside class="result" aria-label="Result so far">
+    <p class="total"><strong id="total">0</strong> kg CO2e</p>
+    <p id="range"></p>
+    <svg id="stack" viewBox="0 0 400 560" role="img" aria-labelledby="stack-text"></svg>
+    <p id="stack-text" class="quiet"></p>
+    <div class="actions">
+      <button type="button" id="report">Open the report</button>
+      <button type="button" id="excel">Save as Excel</button>
+    </div>
+  </aside>
+</div>
+<div id="message" role="alert" hidden></div>
+
+<dialog id="picker" aria-labelledby="picker-title">
+  <header><h2 id="picker-title">Choose a material or service</h2><button type="button" data-close>Close</button></header>
+  <input id="search" type="search" placeholder="Search, for example steel or Germany" aria-label="Search" autocomplete="off">
+  <div id="choices"></div>
+  <footer><button type="button" id="own">Not in the list? Add your own factor</button></footer>
+</dialog>
+
+<dialog id="maker" aria-labelledby="maker-title">
+  <form method="dialog">
+    <header><h2 id="maker-title">Your own factor</h2><button type="button" data-close>Close</button></header>
+    <p>A factor says how much climate impact one unit has. Take it from a supplier's product declaration (EPD) or a published study.</p>
+    <div class="pair"><label>Name<input name="name" required></label><label>Unit<input name="unit" placeholder="kg, kWh, piece" required></label></div>
+    <div class="pair"><label>kg CO2e for one unit<input name="climate" inputmode="decimal" required></label><label>How well does it fit?<select name="quality">
+      <option value="2 2 2 2 2">Published, same kind of product</option>
+      <option value="2 3 3 3 4">Published, but another place or technology</option>
+      <option value="5 5 3 3 5" selected>Rough estimate</option>
+    </select></label></div>
+    <div class="pair"><label>Lowest likely value (optional)<input name="climate_low" inputmode="decimal"></label><label>Highest likely value (optional)<input name="climate_high" inputmode="decimal"></label></div>
+    <label>Where does it come from?<input name="source" placeholder="Author, year, page" required></label>
+    <div class="pair"><label>Region (optional)<input name="region"></label><label>Year (optional)<input name="year"></label></div>
+    <p class="problem" id="maker-problem" role="alert"></p>
+    <footer><button class="main">Use this factor</button></footer>
+  </form>
+</dialog>
+
+<dialog id="opener" aria-labelledby="opener-title">
+  <header><h2 id="opener-title">Open a study</h2><button type="button" data-close>Close</button></header>
+  <ul id="studies"></ul>
+  <p class="quiet" id="place"></p>
+  <footer><button type="button" id="example">Open the kettle example</button></footer>
+</dialog>
+
+<dialog id="sure" aria-labelledby="sure-title">
+  <form method="dialog">
+    <h2 id="sure-title">Leave without saving?</h2>
+    <p>The changes in this study are not saved yet.</p>
+    <footer><button value="stay" class="main">Keep working</button> <button value="leave">Leave without saving</button></footer>
+  </form>
+</dialog>
+
+<script id="start" type="application/json" nonce="{{ nonce }}">{{ start|tojson }}</script>
+<script nonce="{{ nonce }}">
+{% include "app.js" %}
+</script>
+</body>
+</html>

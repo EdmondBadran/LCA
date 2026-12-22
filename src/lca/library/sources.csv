@@ -1,0 +1,8 @@
+source_id,kind,citation,url
+iai2024,published,International Aluminium Institute (2024). Greenhouse gas emissions intensity of primary aluminium: 14.8 t CO2e per tonne in 2023.,https://international-aluminium.org/global-aluminium-industry-greenhouse-gas-emissions-intensity-reduction-continues-with-total-emissions-below-2020-peak
+defra2026,published,"UK Government (2026). GHG Conversion Factors for Company Reporting, flat file, version 1.2. Open Government Licence v3.0.",https://www.gov.uk/government/collections/government-conversion-factors-for-company-reporting
+dai2019,published,"Dai, Q., Kelly, J. C., Gaines, L. and Wang, M. (2019). Life Cycle Analysis of Lithium-Ion Batteries for Automotive Applications. Batteries 5(2), 48. Table S2. CC BY 4.0.",https://www.mdpi.com/2313-0105/5/2/48
+pcb2026,published,Strategies for decarbonizing printed circuit board supply chain (2026). iScience. Quotes a Dynamic Electronics product carbon footprint for a 10-layer board. Read through PubMed Central.,https://doi.org/10.1016/j.isci.2026.115559
+framework2022,published,"Fraunhofer IZM. Life Cycle Assessment of the Framework Laptop 2022. Tables 3-7, 3-9, 3-10, 5-2 and 5-3.",https://downloads.frame.work/resources/Framework-Life-Cycle-Report.pdf
+chips,estimate,"Our estimate from the Fraunhofer IZM report. Low, 1.65: imec's 2.85 kg CO2e for a 2.25 cm2 die at 10 nm, plus 30 percent for packaging. High, 4.73: the memory module's 18.44 kg CO2e over 3.90 cm2 of die, which also includes its board and connectors.",https://downloads.frame.work/resources/Framework-Life-Cycle-Report.pdf
+ember2025,published,"Ember. Yearly electricity data, 2025 emissions intensity of generation. CC BY 4.0.",https://ember-energy.org/data/yearly-electricity-data/

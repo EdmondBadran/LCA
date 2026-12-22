@@ -1,0 +1,29 @@
+.intro { padding-top: 2rem; }
+.intro h1 { margin-top: 2rem; }
+.options { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 clamp(2rem, 6vw, 5rem); }
+.option { padding-top: 2.5rem; }
+.drawing { display: block; width: 100%; max-width: 26rem; margin-bottom: 1.5rem; }
+.drawing text { fill: var(--ink); font-size: 15px; }
+.sheet { fill: none; stroke: var(--edge); stroke-width: 1.5; }
+.band { fill: var(--blue-deep); }
+.rule { stroke: var(--edge); }
+.entry { fill: var(--pale); }
+.grows { fill: var(--blue); }
+.quiet { color: var(--soft); font-size: .95rem; }
+.old { opacity: 0; }
+ol { padding-left: 1.3rem; }
+ol.phases { padding: 0; }
+
+/* One short scene when the page opens: a quantity changes and its bar follows; plates settle. */
+.old { animation: leave .01s 1.2s both; }
+.new { animation: enter .01s 1.2s both; }
+.grows { transform-origin: 248px 0; transform-box: view-box; animation: stretch .9s 1.3s cubic-bezier(.3, .8, .3, 1) both; }
+.plate-1, .plate-2, .plate-3 { animation: settle .8s cubic-bezier(.3, .8, .3, 1) both; }
+.plate-2 { animation-delay: .25s; }
+.plate-1 { animation-delay: .5s; }
+@keyframes leave { from { opacity: 1; } to { opacity: 0; } }
+@keyframes enter { from { opacity: 0; } to { opacity: 1; } }
+@keyframes stretch { from { transform: scaleX(.33); } }
+@keyframes settle { from { transform: translateY(-40px); opacity: 0; } }
+@media (max-width: 52rem) { .options { grid-template-columns: minmax(0, 1fr); } }
+@media (prefers-reduced-motion: reduce) { .drawing * { animation: none; } }

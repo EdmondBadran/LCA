@@ -61,6 +61,8 @@ def find_warnings(study: Study) -> list[str]:
 
     warnings += impossible_freight(study)
     warnings += unknown_sources(study)
+    if (study.folder / "unfinished.json").exists():
+        warnings.append("some entries are unfinished and not counted. Open the study with 'lca app'")
 
     results = calculate(study)
     everything = total(results)

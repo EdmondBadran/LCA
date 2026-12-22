@@ -1,0 +1,10 @@
+factor_id,group,name,unit,climate,climate_low,climate_high,region,year,source,quality,note
+STEEL,Metals,"Steel, primary",kg,2.86158251,,,UK,2026,defra2026,2 2 1 2 3,Can steel; stands in for other mild steel
+STEEL_RECYCLED,Metals,"Steel, recycled",kg,1.82158251,,,UK,2026,defra2026,2 2 1 2 3,"Can steel, closed-loop source"
+PLASTIC,Plastics,"Plastic, rigid, average",kg,3.35196455,,,UK,2026,defra2026,2 2 1 2 2,
+CARDBOARD,"Paper, wood and textiles","Cardboard, primary",kg,1.19823866,,,UK,2026,defra2026,2 2 1 2 2,
+GRID_CN,Electricity,"Electricity, China",kWh,0.528278,,,China,2025,ember2025,2 1 1 1 1,"Generation, without grid losses"
+GRID_DE,Electricity,"Electricity, Germany",kWh,0.334117,,,Germany,2025,ember2025,2 1 1 1 1,"Generation, without grid losses"
+TRUCK,Transport,"Truck over 33 t, average load",tonne-km,0.09634,,,UK,2026,defra2026,2 2 1 2 2,Includes producing the fuel
+SHIP,Transport,"Container ship, average",tonne-km,0.01977,,,World,2026,defra2026,2 2 1 2 2,Includes producing the fuel
+EOL_RECYCLE,Waste and recycling,"Collection for recycling, any material",kg,0.00465358,,,UK,2026,defra2026,2 2 1 2 2,Collection only; the recycled material's next user carries the recycling

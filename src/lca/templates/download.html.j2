@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Make your own life-cycle assessment</title>
+<meta name="description" content="Two free tools for a life-cycle assessment of any product: an Excel workbook for screening, and a program for a full study.">
+<style>
+{% include "site.css" %}
+{% include "download.css" %}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the downloads</a>
+<main id="main">
+<header class="intro">
+  <p><a href="index.html">Back to the laptop study</a></p>
+  <h1>Now assess your own product</h1>
+  <p>Take the Excel workbook for a quick screening, or the program for a full study. Both work for any product, are free, and keep your data on your own computer.</p>
+</header>
+
+<div class="options">
+<section id="excel" class="option">
+  <svg class="drawing" viewBox="0 0 420 210" role="img" aria-label="A spreadsheet in which a changed quantity makes a bar grow">
+    <rect x="10" y="10" width="400" height="190" class="sheet"/><rect x="10" y="10" width="400" height="34" class="band"/>
+    <path d="M10 80H410M10 116H410M10 152H410M150 44V200M236 44V200" class="rule"/>
+    <text x="22" y="67">Part</text><text x="162" y="67">Quantity</text><text x="248" y="67">kg CO2e</text>
+    <text x="22" y="104">Steel body</text><text x="22" y="140">Retail box</text><text x="22" y="176">Truck</text>
+    <rect x="152" y="82" width="82" height="32" class="entry"/>
+    <text x="162" y="104" class="old">0.4</text><text x="162" y="104" class="new">1.2</text><text x="162" y="140">0.3</text><text x="162" y="176">0.7</text>
+    <rect x="248" y="90" width="146" height="16" class="grows"/><rect x="248" y="126" width="16" height="16" class="glow"/><rect x="248" y="162" width="5" height="16" class="glow"/>
+  </svg>
+  <h2>Excel workbook</h2>
+  <p>For a first answer. Change a quantity and the totals, charts and range follow.</p>
+  <p><a class="button" href="lca-blank.xlsx" download>Download the blank workbook</a></p>
+  <p><a href="lca-laptop.xlsx" download>Download my laptop workbook</a> to see a finished one.</p>
+  <h3>How to use it</h3>
+  <ol>
+    <li>Open it in Excel. If a yellow bar appears, press <b>Enable editing</b>.</li>
+    <li>On <b>Goal and scope</b>, describe the product and set the years of use.</li>
+    <li>On <b>Inventory</b>, overwrite the three example lines with your own parts. Pick the stage and the factor from the lists.</li>
+    <li>Material missing? Add it in the empty rows of <b>Factors</b>, with its source.</li>
+    <li>Fix every line whose <b>Check</b> does not say OK.</li>
+    <li>Read <b>Results</b>. Try changes on <b>Scenarios</b>.</li>
+  </ol>
+  <p class="quiet">Yellow cells are yours to fill in. Everything else calculates itself. Tested in Excel for Windows.</p>
+</section>
+
+<section id="program" class="option">
+  <svg class="drawing" viewBox="0 0 420 210" role="img" aria-label="A stack of plates that grows as parts are added">
+    {% for y, thick in [(8, 14), (52, 58), (140, 10)] %}
+    <g transform="translate(150 {{ y }})"><g class="plate-{{ loop.index }}"><polygon class="side left" points="-85,34 36,82 36,{{ 82 + thick }} -85,{{ 34 + thick }}" transform="scale(.8 .5)"/><polygon class="side right" points="36,82 121,48 121,{{ 48 + thick }} 36,{{ 82 + thick }}" transform="scale(.8 .5)"/><polygon class="plate" points="0,0 121,48 36,82 -85,34" transform="scale(.8 .5)"/></g></g>
+    {% endfor %}
+    <text x="262" y="40">Materials</text><text x="262" y="100">Use</text><text x="262" y="172">Transport</text>
+  </svg>
+  <h2>The program</h2>
+  <p>For a full study. It leads you through the four phases of ISO 14040 and 14044, shows the result while you type, and writes the report.</p>
+  <p><a class="button" href="lca-program.zip" download>Download the program</a></p>
+  <p>Needs Python 3.10 or newer, <a href="https://www.python.org/downloads/">free from python.org</a>.</p>
+  <h3>How to start it</h3>
+  <ol>
+    <li>Install Python, if you do not have it.</li>
+    <li>Right-click the zip file and choose <b>Extract all</b>. It cannot start from inside the zip.</li>
+    <li>Windows: double-click <b>start.bat</b>. Mac or Linux: run <b>sh start.sh</b> in a terminal in that folder.</li>
+    <li>Wait a minute or two. The first start fetches three small packages; later starts work offline.</li>
+    <li>The program opens in your browser. Press <b>Open the kettle example</b> to look around, or name your product and begin.</li>
+    <li>Press <b>Save</b> to keep the study, <b>Open the report</b> to read and print it, or <b>Save as Excel</b>.</li>
+  </ol>
+  <p class="quiet">Windows may warn that the file is from the internet and not signed. The zip contains all the code, so you can read it before you decide. Tested on Windows 11; not yet on a Mac or Linux.</p>
+</section>
+</div>
+
+<section id="phases">
+  <h2>What you will do, in either one</h2>
+  <ol class="phases">
+    <li><h3>Goal and scope</h3><p>Decide the question, the product's job and what to count.</p></li>
+    <li><h3>Inventory</h3><p>List the materials, parts, transport and energy with their amounts.</p></li>
+    <li><h3>Impact</h3><p>Multiply each amount by a published factor and add it up.</p></li>
+    <li><h3>Interpretation</h3><p>Find what matters, test how sure it is, and say what is missing.</p></li>
+  </ol>
+  <p>Both come with {{ factors }} factors with their sources, for metals, plastics, paper, electronics, electricity in {{ grids }} countries, transport and waste. They count climate change only.</p>
+  <p>These tools follow the structure of the standards. They cannot make a study compliant: to compare products in public, ISO 14044 also asks for a review by independent experts.</p>
+</section>
+</main>
+<footer><p>{{ study.info.owner }}, {{ study.info.date.year }}. Contains public sector information licensed under the <a href="https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/">Open Government Licence v3.0</a>. Electricity data from Ember and battery data from Dai et al. (2019), both CC BY 4.0, adapted.</p></footer>
+</body>
+</html>

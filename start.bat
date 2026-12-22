@@ -1,13 +1,13 @@
 @echo off
-rem Double-click this file to calculate the laptop study, or drop another study folder on it.
-rem The first start sets the program up in this folder and needs an internet connection.
+rem Double-click this file to open the program in your browser.
+rem The first start sets it up in this folder and needs an internet connection.
 cd /d "%~dp0"
-set "STUDY=%~1"
-if "%STUDY%"=="" set "STUDY=studies\laptop"
-for %%I in ("%STUDY%") do set "NAME=%%~nxI"
-
-if exist ".venv\ready" goto calculate
-echo Setting up. This takes about a minute and happens only once.
+if not exist "pyproject.toml" (
+  echo Some files are missing. Unzip the whole folder first, then start again.
+  goto end
+)
+if exist ".venv\ready" goto open
+echo Setting up. This takes a minute or two and happens only once.
 py -3 -m venv .venv 2>nul || python -m venv .venv
 if errorlevel 1 (
   echo Python is missing. Install version 3.10 or newer from https://www.python.org/downloads/
@@ -20,11 +20,10 @@ if errorlevel 1 (
 )
 echo ok> ".venv\ready"
 
-:calculate
-".venv\Scripts\python" -m lca run "%STUDY%" || goto end
-".venv\Scripts\python" -m lca excel "%STUDY%" || goto end
-".venv\Scripts\python" -m lca report "%STUDY%" || goto end
-if not defined LCA_QUIET start "" "out\%NAME%\report.html"
+rem Run the code in this folder, also after a newer version was unzipped over it.
+:open
+set "PYTHONPATH=src"
+".venv\Scripts\python" -m lca app %*
 
 :end
 if not defined LCA_QUIET pause

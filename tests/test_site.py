@@ -80,11 +80,22 @@ def test_page_is_self_contained_and_careful(page):
 
 
 def test_every_local_link_exists(page):
-    text = page.read_text(encoding="utf-8")
-    links = [link for link in re.findall(r'href="([^"]+)"', text) if "://" not in link]
-    assert "report.html" in links and "tire/report.html" in links
-    for link in links:
-        assert link.startswith("#") and f'id="{link[1:]}"' in text or (page.parent / link).exists()
+    linked = set()
+    for file in (page, page.parent / "download.html"):
+        text = file.read_text(encoding="utf-8")
+        links = [link for link in re.findall(r'href="([^"]+)"', text) if "://" not in link]
+        for link in links:
+            assert link.startswith("#") and f'id="{link[1:]}"' in text or (page.parent / link).exists()
+        linked.update(links)
+    assert {"report.html", "tire/report.html", "download.html", "lca-blank.xlsx", "lca-laptop.xlsx",
+            "lca-program.zip"} <= linked
+
+
+def test_the_download_page_is_careful(page):
+    text = (page.parent / "download.html").read_text(encoding="utf-8")
+    assert "<script" not in text and "<link" not in text
+    assert "cannot make a study compliant" in text
+    assert "86 factors with their sources" in text and "in 28 countries" in text
 
 
 def test_other_products_are_refused_politely(tmp_path, capsys):

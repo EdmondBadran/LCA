@@ -22,8 +22,11 @@ src/lca/
   suppliers.py     supplier scorecard
   report.py        CSV and HTML report (templates/report.html.j2)
   screening.py     the Excel workbook with formulas
-  site.py          the website (templates/site.html.j2, site.css, site.js)
-  cli.py           run, report, site, import, suppliers
+  library/         86 sourced factors for any product, and the kettle example
+  form.py          the program's form: to a study, to files, and back
+  app.py           the program's local web server (templates/app.html.j2, app.css, app.js)
+  site.py          the website and its download page (templates/site.*, download.*)
+  cli.py           app, run, excel, report, site, import, suppliers
 studies/laptop     the main study
 studies/bottle, studies/tire     smaller examples
 studies/original   exact output of `lca import` on the workbook; never edited by hand
@@ -50,27 +53,42 @@ tests/             one file per module, plus test_studies.py for the published n
 - **ISO sentence.** The report prints it only when the study has a goal, method, completeness check,
   consistency check and conclusions. The bottle and tire do not.
 - **Output** goes to `out/<study>` unless `--out` is given.
-- **Excel workbook.** `lca excel` and `lca site` write `lca-screening.xlsx`. Every result is a formula, and
-  the program's result is stored with it, so previews and protected view show numbers. The formulas avoid
-  functions newer than Excel 2007. On a computer with Excel, a test recalculates the file and compares.
-  The Corrections sheet and the figures from the random runs are fixed records.
-- **Program download.** `lca site` packs `lca-program.zip` from a fixed list of files, without
-  `suppliers.csv`. `start.bat` and `start.sh` install the program in its own folder and run a study;
-  dropping a study folder on `start.bat` runs that one.
+- **Excel workbooks.** `lca excel` writes a study as `lca-screening.xlsx`; `lca site` writes
+  `lca-laptop.xlsx` and `lca-blank.xlsx`. Every result is a formula, and the program's result is stored
+  with it, so previews and protected view show numbers. The formulas avoid functions newer than Excel
+  2007. Yellow cells are inputs; helper columns are hidden. On a computer with Excel, a test recalculates
+  the file and compares. The Corrections sheet and the figures from the random runs are fixed records.
+- **Program.** `lca app` serves one page on 127.0.0.1, port 14044 or a free one. It refuses other host
+  names and requests without the token in its page. The page sends the whole form after each change;
+  `form.py` leaves out incomplete lines and names them. All calculation is in Python. The live range uses
+  1,000 runs, the report 5,000. A decimal comma is read as a point; `1,000`
+  and `1.000,5` are refused as ambiguous. `1.000` is read as one.
+- **Saved studies** are normal study folders under `my-studies` (change it with `--folder`). Whatever
+  cannot be counted yet goes to `unfinished.json` as typed; the command line only warns about it, and the
+  report lists it under limitations. All files are replaced together or not at all. A new study never overwrites
+  an existing folder. Files, columns and `study.yaml` entries that
+  the program does not know are kept. Its own report leaves out the change log and benchmarks.
+- **Factor library.** `library/factors.csv` has a `group` column for the picker. A test keeps shared
+  factors equal to the laptop's. A study's own value wins over the library's when they differ.
+- **Program download.** `lca site` packs `lca-program.zip` from a fixed list, without the studies.
+  `docs/PROGRAM.md` becomes its README. `start.bat` and `start.sh` install it in its own folder and run
+  the code of that folder, so a newer version can be unzipped over an older one.
 - **Website.** `lca site` writes `index.html`, the reports and the tables to `site/`. Python draws every
   chart finished; `site.js` only replays them and runs the scenario chooser. Without JavaScript or with
   reduced motion the page shows the finished charts. The opening drawing needs the laptop's part names,
   so other products get an error. Supplier scores are not on it.
+- **Scenarios** need different names and may change each line once, because Excel looks both up by name.
 - **Unknown keys** in `scenarios.yaml` are errors, so a typo cannot pass as "no change".
 - **Exports.** Text starting with `=`, `+`, `-` or `@` gets a leading apostrophe.
 - **Errors** a user can cause are `LcaError`: one `error:` line, exit code 1.
 
 ## Results now
 
-Laptop 135.34 kg CO2e (95% range 117 to 167), bottle 0.166, tire 30.13. Originals: 368.465, 0.6285,
+Laptop 135.34 kg CO2e (95% range 117 to 167), bottle 0.166, tire 30.13, kettle example 217. Originals: 368.465, 0.6285,
 34.395.
 
 ## Not done
 
 Energy and water corrections are not itemised in the change log. The plain-English walkthrough, publishing. No independent
-critical review. Nobody has checked the study against the text of the ISO standards themselves.
+critical review. The program has not run on macOS or Linux. Energy and water
+cannot be entered in it. Nobody has checked the study against the text of the ISO standards themselves.

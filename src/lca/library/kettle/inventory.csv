@@ -1,0 +1,9 @@
+line_id,stage,part,factor_id,quantity,unit,per,low,high,source,note
+1,Raw Material,Steel body,STEEL,0.6,kg,unit,0.4,0.8,estimate,
+2,Raw Material,Plastic base and handle,PLASTIC,0.5,kg,unit,0.4,0.7,estimate,
+3,Manufacturing,Assembly electricity,GRID_CN,1,kWh,unit,0.5,2,estimate,
+4,Packaging,Retail box,CARDBOARD,0.3,kg,unit,0.2,0.4,estimate,
+5,Transport,Sea freight from China,SHIP,25.2,tonne-km,unit,22.4,30.8,estimate,1.4 kg x 18000 km
+6,Transport,Truck to the shop,TRUCK,0.7,tonne-km,unit,0.4,1.4,estimate,1.4 kg x 500 km
+7,Use,Boiling water,GRID_DE,127,kWh,year,100,160,estimate,"Heating 1 L from 15 to 100 degrees takes 0.099 kWh. At 85% efficiency, 3 L a day is 127 kWh a year."
+8,End-of-Life,Collection for recycling,EOL_RECYCLE,1.4,kg,unit,1.2,1.6,estimate,

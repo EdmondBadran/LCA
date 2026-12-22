@@ -80,11 +80,28 @@ too, so the stack adds up to the total.
 
 ## Excel for screening, the program for the full study
 
-The first Excel file was a flat export, and Edmond rejected it on 2026-12-21: it did not show everything
-and looked generated. The workbook now holds the live model, laid out plainly without coloured table
-styles, and is offered next to the program.
+Edmond rejected two workbooks on 2026-12-21: a flat export that looked generated, and a plain formula
+workbook that looked neither organised nor professional. The third has a start sheet, tinted input cells
+and headline figures.
 **Rejected:** macros (blocked by many companies), a Windows .exe (unsigned, so it triggers warnings), and
 supplier scores in the workbook (see below).
+
+## The program is a page in the browser, served by Python itself
+
+Edmond asked for a general, editable program with motion. The browser gives the motion and the layout, and
+the calculation stays in the tested Python code. The standard library's server is enough for one person.
+**Rejected:** Streamlit (heavy, and it was retired), a desktop toolkit (plain looks, no web layout),
+calculating in JavaScript (two versions of the same sums), and bundling Python (a large unsigned download).
+
+## The program starts empty, with a kettle as example
+
+It is for any product, so the laptop is not in the download. The kettle uses library factors only and is
+the opposite case: use is 98% of it. Its quantities are labelled as estimates.
+
+## Library factors for disposal cover collection only
+
+That is what the UK government table counts for recycling and burning, and it matches the cut-off
+approach. The names say so, to stop anyone reading them as the full impact of waste treatment.
 
 ## Supplier scores stay out of the public story
 

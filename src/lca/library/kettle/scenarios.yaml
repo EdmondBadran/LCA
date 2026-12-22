@@ -1,0 +1,14 @@
+- id: less-water
+  name: Boil only what is needed
+  description: 2 litres a day instead of 3.
+  lines:
+    - {line: 7, quantity: 85}
+- id: recycled-steel
+  name: Recycled steel
+  description: The body is made from recycled steel.
+  lines:
+    - {line: 1, factor: STEEL_RECYCLED}
+- id: longer-life
+  name: Lasts ten years
+  description: One kettle does the work of two.
+  life_years: 10

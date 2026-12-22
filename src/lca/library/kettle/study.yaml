@@ -1,0 +1,27 @@
+name: Electric kettle (example)
+goal: >
+  Show how the program works on a simple product, and find out whether making or using a kettle
+  matters more. All quantities are rough estimates.
+audience: Anyone trying the program
+functional_unit: 5 years of boiling 3 litres of water a day in Germany
+boundary: Cradle-to-grave
+service_years: 5
+life_years: 5
+shipped_mass_kg: 1.4
+method:
+  - "Climate change: greenhouse gases as kg CO2e over 100 years (GWP100), as published by each source."
+  - "Recycling: cut-off approach. The product takes no credit for recovered material."
+assumptions:
+  - "The quantities are typical values chosen for this example, not measurements."
+  - "The electricity mix stays at its 2025 level for all five years."
+limitations:
+  - "Climate change is the only impact counted."
+  - "No independent critical review has been carried out."
+completeness:
+  - {item: Heating element and switch, status: Left out, comment: Small parts without data of their own.}
+  - {item: Tap water, status: Left out, comment: The water is needed with any kettle.}
+consistency:
+  - {item: Place, status: Partly consistent, comment: UK material values stand in for Chinese production.}
+conclusions:
+  - "Boiling the water matters far more than making the kettle."
+  - "Boiling only as much as needed saves more than any change to the material."

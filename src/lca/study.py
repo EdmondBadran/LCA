@@ -218,7 +218,7 @@ def read_scenarios(path: Path) -> list[dict]:
     scenarios = read_yaml(path) or []
     if not isinstance(scenarios, list):
         raise LcaError(f"{path.name}: expected a list of scenarios")
-    seen = {"baseline"}
+    seen, names = {"baseline"}, set()
     for scenario in scenarios:
         if not isinstance(scenario, dict) or not scenario.get("id") or not scenario.get("name"):
             raise LcaError(f"{path.name}: every scenario needs an id and a name")
@@ -226,6 +226,9 @@ def read_scenarios(path: Path) -> list[dict]:
             raise LcaError(f"{path.name}: a scenario id must be text, got {scenario['id']}")
         if scenario["id"] in seen:
             raise LcaError(f"{path.name}: the id '{scenario['id']}' is already taken")
+        if scenario["name"] in names:
+            raise LcaError(f"{path.name}: two scenarios are called '{scenario['name']}'")
+        names.add(scenario["name"])
         check_scenario(scenario, f"{path.name}: scenario {scenario['name']}")
         seen.add(scenario["id"])
     return scenarios
@@ -242,6 +245,9 @@ def check_scenario(scenario: dict, where: str) -> None:
         if not isinstance(change.get("factor", ""), str):
             raise LcaError(f"{where}: factor must be text")
         whole_number(change.get("line"), f"{where}: line")
+    changed = [change["line"] for change in changes]
+    if len(set(changed)) < len(changed):
+        raise LcaError(f"{where}: the same line is changed twice. Put both changes in one entry")
 
 
 def refuse_unknown(row: dict, known: tuple[str, ...], where: str) -> None:

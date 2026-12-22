@@ -29,12 +29,15 @@ def change_line(line: Line, change: dict, study: Study, name: str) -> Line:
     if "quantity" in change:
         quantity = number(change["quantity"], f"scenario {name}: quantity")
         # Unless the scenario gives its own range, keep the old one in proportion.
-        scale = quantity / line.quantity if line.quantity else 1.0
+        if line.quantity:
+            low, high = (value * quantity / line.quantity for value in (line.low, line.high))
+        else:
+            low, high = min(line.low, quantity), max(line.high, quantity)
         line = replace(
             line,
             quantity=quantity,
-            low=number(change.get("low", line.low * scale), f"scenario {name}: low"),
-            high=number(change.get("high", line.high * scale), f"scenario {name}: high"),
+            low=number(change.get("low", low), f"scenario {name}: low"),
+            high=number(change.get("high", high), f"scenario {name}: high"),
         )
     return line
 

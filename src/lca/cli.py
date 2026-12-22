@@ -5,6 +5,7 @@ import sys
 from pathlib import Path
 
 from lca import __version__
+from lca.app import run_app
 from lca.checks import check_study
 from lca.impacts import by_stage, calculate, summary, total
 from lca.report import gather, write_report, write_table
@@ -36,6 +37,12 @@ def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog="lca", description="Life-cycle assessment calculator.")
     parser.add_argument("--version", action="version", version=f"lca {__version__}")
     commands = parser.add_subparsers(required=True, metavar="COMMAND")
+
+    app = commands.add_parser("app", help="open the program in your browser")
+    app.add_argument("--folder", type=Path, default=Path("my-studies"), help="where studies are saved")
+    app.add_argument("--port", type=int, help="fixed port number (14044, or any free one)")
+    app.add_argument("--no-browser", action="store_true", help="only print the address")
+    app.set_defaults(command=lambda args: run_app(args.folder, args.port, not args.no_browser))
 
     run = commands.add_parser("run", help="check a study, calculate it and save the results")
     run.add_argument("study", type=Path)

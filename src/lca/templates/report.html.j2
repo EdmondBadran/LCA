@@ -37,7 +37,7 @@ a { color: inherit; }
 <body>
 <main>
 <h1>{{ study.name }}: life-cycle assessment</h1>
-<p class="soft">{{ study.info.owner }}. Study date {{ study.info.date }}. Report written {{ written }}.</p>
+<p class="soft">{% if study.info.owner %}{{ study.info.owner }}. {% endif %}{% if study.info.date %}Study date {{ study.info.date }}. {% endif %}Report written {{ written }}.</p>
 <p class="headline"><strong>{{ baseline|num }} kg CO2e</strong><br>{{ study.info.functional_unit }}</p>
 {% if spread.high > spread.low %}
 <p>In {{ "{:,}".format(runs) }} random runs, 95% of the results fell between {{ spread.low|num }} and {{ spread.high|num }} kg CO2e, with a median of {{ spread.median|num }}.</p>
@@ -125,6 +125,7 @@ a { color: inherit; }
 {% endfor %}
 </tbody></table></div>
 
+{% if coverage.energy or coverage.water %}
 <h3>Energy and water</h3>
 <p>These totals are incomplete. Parts without data are left out, not counted as zero. Do not quote them as the product's energy or water footprint.</p>
 <div class="scroll"><table>
@@ -134,6 +135,7 @@ a { color: inherit; }
 <tr><td>{{ name|capitalize }}</td><td class="n">{{ totals[name]|num }} {{ units[name] }}</td><td class="n">{{ "%.0f%%"|format(100 * coverage[name]) }}</td></tr>
 {% endfor %}
 </tbody></table></div>
+{% endif %}
 
 <h2>4. Interpretation</h2>
 {% if scenarios %}

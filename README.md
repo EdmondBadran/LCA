@@ -56,6 +56,7 @@ lca report studies/laptop       # write the full report to out/laptop/report.htm
 
 | Command | What it does |
 |---|---|
+| `lca app` | Opens the program for any product in your browser |
 | `lca run STUDY` | Checks the data, prints the result and saves a CSV table |
 | `lca excel STUDY` | Writes an Excel workbook that calculates by itself |
 | `lca report STUDY` | Writes the report: goal, inventory, impacts, interpretation, change log |
@@ -69,20 +70,21 @@ To build the website and open it from `site/index.html`:
 lca site studies/laptop --examples studies/bottle studies/tire
 ```
 
-Without the command line: download the repository as a ZIP, unpack it and double-click `start.bat`
-(Windows) or run `sh start.sh` (macOS, Linux). The first start installs the three libraries it needs into
-the same folder.
+## Assess your own product
 
-## Screen in Excel
+There are two ways, and the website's download page explains both step by step.
 
-`lca-screening.xlsx` holds the whole study as formulas: goal and scope, inventory, factors, scenarios,
-uncertainty, corrections and sources. Blue values are inputs. Change one and the totals follow, or replace
-the parts to screen another product. Its 95% range is a quick estimate (116 to 166 kg for the laptop); the
-program's random runs give 117 to 167.
+**The program.** `lca app` opens it in your browser; without the command line, double-click `start.bat`
+(Windows) or run `sh start.sh` (macOS, Linux). It leads through the four phases of ISO 14040, brings 86
+factors with their sources, recalculates while you type, and writes the report and an Excel workbook. It
+runs only on your computer and sends nothing anywhere. Press "Open the kettle example" to look around.
 
-## Use it for another product
+**The Excel workbook.** `lca-blank.xlsx` has the same factors and three example lines to overwrite. Yellow
+cells are yours to fill in; everything else is a formula. `lca-laptop.xlsx` is the laptop study in the
+same form. Its 95% range is a quick estimate (116 to 166 kg); the program's random runs give 117 to 167.
+`lca site` writes both workbooks.
 
-Copy `studies/bottle`, the smallest example, and edit the files. Only the first three are required.
+The program saves each study as a folder of text files, which the commands above also read:
 
 | File | Holds |
 |---|---|
@@ -91,8 +93,8 @@ Copy `studies/bottle`, the smallest example, and edit the files. Only the first 
 | `inventory.csv` | How much of each factor the product needs, with a low and high value |
 | `scenarios.yaml` | What-if changes |
 | `sources.csv` | Citations |
-| `changes.csv` | Explanations of corrections to an earlier version |
-| `benchmarks.csv` | Published results to compare with |
+| `changes.csv` | Explanations of corrections to an earlier version (written by hand) |
+| `benchmarks.csv` | Published results to compare with (written by hand) |
 
 The checks catch wrong units, missing stages and impossible freight. The last one exists because of
 the mistake that made up two thirds of the original result.
@@ -124,6 +126,6 @@ v3.0](https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/
 Conversion Factors 2026). Electricity data from [Ember](https://ember-energy.org/data/yearly-electricity-data/)
 and battery data from [Dai et al. (2019)](https://www.mdpi.com/2313-0105/5/2/48), both under
 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/); units and totals were adapted. All sources
-are listed in `studies/laptop/sources.csv`.
+are listed in `studies/laptop/sources.csv` and `src/lca/library/sources.csv`.
 
 MIT licence. Edmond Badran.

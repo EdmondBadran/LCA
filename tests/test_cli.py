@@ -47,7 +47,7 @@ def test_formulas_in_text_are_defused(write_study, tmp_path):
     assert main(["run", str(folder), "--out", str(tmp_path)]) == 0
     assert "'=1+1" in (tmp_path / "results.csv").read_text(encoding="utf-8-sig")
     assert main(["excel", str(folder), "--out", str(tmp_path), "--runs", "10"]) == 0
-    cell = load_workbook(tmp_path / "lca-screening.xlsx")["Inventory"]["C5"]
+    cell = load_workbook(tmp_path / "lca-screening.xlsx")["Inventory"]["C6"]
     assert (cell.value, cell.data_type) == ("=1+1", "s")  # text, not a formula
 
 

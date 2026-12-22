@@ -139,6 +139,7 @@ companies such as CATL and Foxconn risk ratings from unverified figures, which s
 | 2 | Calculation, scenarios, uncertainty, checks | Results match hand-worked numbers |
 | 3 | Study report | Every ISO phase is covered; **Edmond reviews the numbers** |
 | 4 | Website and motion | Checked on desktop, phone, keyboard and reduced motion; **Edmond reviews** |
+| 4b | Professional workbook, blank workbook, general program, download page (asked 2026-12-21) | Any product can be entered, saved and reopened; Excel agrees with the program; the download starts on a clean copy; **Edmond reviews** |
 | 5 | README, walkthrough, final independent review | A clean install works from the README |
 | 6 | Publish to GitHub and GitHub Pages | Only after Edmond says so |
 
