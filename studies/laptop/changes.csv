@@ -1,0 +1,20 @@
+line_id,kind,step,reason
+9,quantity,Freight corrected,"20000 is a distance in km, not tonne-km. Freight is mass x distance: 3.0 kg x 18206 km."
+10,quantity,Freight corrected,Recalculated with the same 3.0 kg and a 690 km road distance.
+4,quantity,Battery size corrected,0.6 kWh is 600 Wh. A 13-inch laptop battery holds roughly 50 to 60 Wh.
+11,added,Missing parts added,The display was not in the workbook. It is one of the largest parts.
+12,added,Missing parts added,The charger was not in the workbook.
+13,added,Missing parts added,"Keyboard, touchpad, speaker and wireless modules were not in the workbook."
+14,added,Use stage added,"The boundary said cradle-to-grave, but use was not counted."
+15,added,End-of-life added,"The boundary said cradle-to-grave, but disposal was not counted."
+16,added,End-of-life added,"The boundary said cradle-to-grave, but disposal was not counted."
+6,factor,Chip factor replaced,5 kg CO2e per cm2 is above the published range we could read. 2.8 is its middle.
+1,factor,Other factors replaced,The world average for primary aluminium is higher than the workbook value.
+2,factor,Other factors replaced,Public UK government factor instead of an unverifiable one.
+3,factor,Other factors replaced,Public UK government factor instead of an unverifiable one.
+4,factor,Other factors replaced,Published battery study instead of an unverifiable factor.
+5,factor,Other factors replaced,"Circuit boards are now measured by area, which is how they are published."
+7,factor,Other factors replaced,Current published figure for the Chinese grid.
+8,factor,Other factors replaced,Public UK government factor instead of an unverifiable one.
+9,factor,Other factors replaced,Public UK government factor including fuel production.
+10,factor,Other factors replaced,Public UK government factor including fuel production.

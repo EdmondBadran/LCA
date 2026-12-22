@@ -1,0 +1,8 @@
+factor_id,name,unit,climate,energy,water,region,year,source,energy_water_source,quality,note
+NATURAL_RUBBER,Natural rubber,kg,2.1,40,50,,,workbook,workbook,4 4 4 3 3,
+SBR,Synthetic rubber (SBR),kg,2.4,60,8,,,workbook,workbook,4 4 4 3 3,
+CARBON_BLACK,Carbon black,kg,2.9,70,2,,,workbook,workbook,4 4 4 3 3,
+STEEL_CORD,Steel cord,kg,2.2,30,10,,,workbook,workbook,4 4 4 3 3,
+POLYESTER,Polyester cord,kg,3.2,80,3,,,workbook,workbook,4 4 4 3 3,
+GRID_EU,"Electricity, EU",kWh,0.210839,6.84,,EU,2025,ember2025,eu2023,2 1 1 1 1,
+TRUCK,"Truck over 33 t, average load",tonne-km,0.09634,1.2,,UK,2026,defra2026,workbook,2 2 1 2 2,0.07835 for the truck plus 0.01799 for producing its fuel

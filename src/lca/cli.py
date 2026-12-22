@@ -1,172 +1,109 @@
-"""Command-line interface: `lca validate`, `lca run`, `lca import-xlsx`, `lca init` and `lca app`.
-
-Every error meant for the user (LcaError, or a file that cannot be written) becomes one
-`error: ...` line on stderr and exit code 1. Strings here stay ASCII on purpose.
-"""
+"""The `lca` command."""
 
 import argparse
-import importlib.util
-import subprocess
 import sys
-from collections.abc import Sequence
 from pathlib import Path
 
-from lca.analysis import analyze, report_files
-from lca.calculator import total
-from lca.errors import DataError, LcaError
-from lca.io import load_study, save_study
-from lca.models import Issue, LineResult
-from lca.starter import starter_study
-from lca.validation import validate
-from lca.xlsx_import import import_workbook
-
-DEFAULT_OUT = "out"
-DEFAULT_PORT = 8501
+from lca import __version__
+from lca.checks import check_study
+from lca.impacts import by_stage, calculate, summary, total
+from lca.report import write_report, write_tables
+from lca.study import UNITS, LcaError, Study, load_study
+from lca.suppliers import score_suppliers
+from lca.workbook import import_workbook
 
 
-def main(argv: Sequence[str] | None = None) -> int:
-    """Run the command line and return the exit code (0 ok, 1 error, 2 usage error)."""
-    # Windows pipes default to cp1252, which cannot print characters such as arrows.
-    sys.stdout.reconfigure(errors="replace")
-    sys.stderr.reconfigure(errors="replace")
+def main(argv: list[str] | None = None) -> int:
+    # A Windows console cannot print every character that may appear in a data file.
+    for stream in (sys.stdout, sys.stderr):
+        if hasattr(stream, "reconfigure"):
+            stream.reconfigure(errors="replace")
     args = build_parser().parse_args(argv)
     try:
-        return args.handler(args)
-    except (LcaError, OSError) as error:
+        args.command(args)
+    except LcaError as error:
         print(f"error: {error}", file=sys.stderr)
         return 1
+    except OSError as error:
+        print(f"error: {error.strerror or error}: {error.filename or ''}", file=sys.stderr)
+        return 1
+    return 0
 
 
 def build_parser() -> argparse.ArgumentParser:
-    """Build the argument parser with its subcommands."""
-    parser = argparse.ArgumentParser(
-        prog="lca", description="Life-cycle assessment: GWP, energy and water per product."
-    )
-    commands = parser.add_subparsers(dest="command", required=True)
+    parser = argparse.ArgumentParser(prog="lca", description="Life-cycle assessment calculator.")
+    parser.add_argument("--version", action="version", version=f"lca {__version__}")
+    commands = parser.add_subparsers(required=True, metavar="COMMAND")
 
-    check = commands.add_parser("validate", help="check a study folder for data problems")
-    check.add_argument("study", help="study folder (project.yaml and CSV files)")
-    check.set_defaults(handler=cmd_validate)
+    run = commands.add_parser("run", help="check a study, calculate it and save the tables")
+    run.add_argument("study", type=Path)
+    run.add_argument("--out", type=Path, default=Path("out"))
+    run.set_defaults(command=run_study)
 
-    run = commands.add_parser("run", help="calculate impacts and write the dashboard and results")
-    run.add_argument("study", help="study folder (project.yaml and CSV files)")
-    run.add_argument("--product", help="product id (default: every product)")
-    run.add_argument(
-        "--scenario",
-        help="scenario name (default: every scenario; the interpretation uses the first)",
-    )
-    run.add_argument("--out", default=DEFAULT_OUT, help="output folder (default: %(default)s)")
-    run.set_defaults(handler=cmd_run)
+    report = commands.add_parser("report", help="write the full study report as a web page")
+    report.add_argument("study", type=Path)
+    report.add_argument("--out", type=Path, default=Path("out"))
+    report.add_argument("--runs", type=positive, default=10_000, help="Monte Carlo runs")
+    report.set_defaults(command=report_study)
 
-    convert = commands.add_parser("import-xlsx", help="convert the Excel workbook to a study folder")
-    convert.add_argument("workbook", help="path to the .xlsx workbook")
-    convert.add_argument("--out", required=True, help="study folder to create")
-    convert.set_defaults(handler=cmd_import_xlsx)
+    importer = commands.add_parser("import", help="turn the original workbook into study folders")
+    importer.add_argument("workbook", type=Path)
+    importer.add_argument("--out", type=Path, required=True)
+    importer.set_defaults(command=import_studies)
 
-    start = commands.add_parser("init", help="write a small valid starter study to edit")
-    start.add_argument("folder", metavar="DIR", help="study folder to create")
-    start.add_argument(
-        "--force", action="store_true", help="overwrite the study files in a non-empty folder"
-    )
-    start.set_defaults(handler=cmd_init)
-
-    app = commands.add_parser("app", help="open the interactive web app (needs Streamlit)")
-    app.add_argument(
-        "--port", type=int, default=DEFAULT_PORT, help="port to serve on (default: %(default)s)"
-    )
-    app.set_defaults(handler=cmd_app)
-
+    suppliers = commands.add_parser("suppliers", help="score the suppliers in a suppliers.csv")
+    suppliers.add_argument("file", type=Path)
+    suppliers.set_defaults(command=show_suppliers)
     return parser
 
 
-def cmd_validate(args: argparse.Namespace) -> int:
-    """Print every validation issue and a summary; return 1 if any issue is an error."""
-    issues = validate(load_study(Path(args.study)))
-    _print_issues(issues)
-    errors = _count_errors(issues)
-    print(f"{errors} errors, {len(issues) - errors} warnings")
-    return 1 if errors else 0
-
-
-def cmd_run(args: argparse.Namespace) -> int:
-    """Calculate a study and write dashboard.html, results.csv and results.xlsx."""
-    study = load_study(Path(args.study))
-    # Print the issues before analyze can fail on an unknown product or scenario.
-    _print_issues(validate(study))
-    analysis = analyze(study, args.product, args.scenario)
-    errors = _count_errors(analysis.issues)
-    if errors:
-        raise DataError(f"the study has {errors} validation error(s); no files were written")
-
-    files = report_files(analysis)
-    out = Path(args.out)
-    out.mkdir(parents=True, exist_ok=True)
-    for name, data in files.items():
-        (out / name).write_bytes(data)
-
-    _print_totals(analysis.results)
-    for name in files:
-        print(f"Wrote {out / name}")
-    return 0
-
-
-def cmd_import_xlsx(args: argparse.Namespace) -> int:
-    """Convert the Excel workbook into a study folder."""
-    study = import_workbook(Path(args.workbook))
-    save_study(study, Path(args.out))
-    print(
-        f"Imported {len(study.processes)} processes, {len(study.inventory)} inventory lines, "
-        f"{len(study.suppliers)} suppliers and {len(study.notes)} notes into {args.out}"
-    )
-    return 0
-
-
-def cmd_init(args: argparse.Namespace) -> int:
-    """Write the starter study into a folder; a non-empty folder needs --force."""
-    folder = Path(args.folder)
-    if folder.exists() and not folder.is_dir():
-        raise DataError(f"{folder} exists and is not a folder")
-    if folder.is_dir() and any(folder.iterdir()) and not args.force:
-        raise DataError(f"{folder} is not empty; use --force to overwrite the study files in it")
-    save_study(starter_study(), folder)
-    shown = f'"{folder}"' if " " in str(folder) else str(folder)  # paste-able into a shell
-    print(f"Wrote a starter study (5 files) to {folder}")
-    print(f"Next: edit the files, then run: lca validate {shown}")
-    return 0
-
-
-def cmd_app(args: argparse.Namespace) -> int:
-    """Run the Streamlit web app until it is stopped; return its exit code."""
-    if importlib.util.find_spec("streamlit") is None:
-        raise DataError('the web app needs Streamlit: pip install -e ".[app]"')
-    command = [
-        sys.executable, "-m", "streamlit", "run", str(Path(__file__).with_name("app.py")),
-        "--server.port", str(args.port), "--browser.gatherUsageStats", "false",
-        "--server.showEmailPrompt", "false",
-    ]
+def positive(value: str) -> int:
     try:
-        return subprocess.run(command, check=False).returncode
-    except KeyboardInterrupt:  # Ctrl+C is the normal way to stop the server
-        return 0
+        count = int(value)
+    except ValueError:
+        count = 0
+    if count < 1:
+        raise argparse.ArgumentTypeError("must be a whole number above zero")
+    return count
 
 
-def _count_errors(issues: Sequence[Issue]) -> int:
-    return sum(1 for issue in issues if issue.level == "error")
-
-
-def _print_issues(issues: Sequence[Issue]) -> None:
+def checked_study(folder: Path) -> Study:
+    """Load a study, print what the checks found and stop if anything is wrong."""
+    study = load_study(folder)
+    issues = check_study(study)
     for issue in issues:
-        print(f"{issue.level.upper()} [{issue.code}] {issue.message}")
+        print(f"{issue.level.upper()}: {issue.message}")
+    if any(issue.level == "error" for issue in issues):
+        raise LcaError("fix the errors above first")
+    return study
 
 
-def _print_totals(results: Sequence[LineResult]) -> None:
-    """Print one line of totals per product and scenario."""
-    groups: dict[tuple[str, str], list[LineResult]] = {}
-    for result in results:
-        groups.setdefault((result.line.product_id, result.line.scenario), []).append(result)
-    for (product_id, scenario), group in groups.items():
-        t = total(group)
-        print(
-            f"{product_id} ({group[0].line.product_name}) [{scenario}]: GWP {t.gwp:.3f} kg CO2e, "
-            f"energy {t.energy:.3f} MJ, water {t.water:.3f} L"
-        )
+def run_study(args) -> None:
+    study = checked_study(args.study)
+    results = calculate(study)
+    print(f"\n{study.name}: {study.info.get('functional_unit', '')}")
+    for category, value in summary(results).items():
+        print(f"  {category:<8} {value:>10,.2f} {UNITS[category]}")
+    print("\nClimate by stage")
+    everything = total(results)
+    for stage, value in by_stage(results).items():
+        share = value / everything if everything else 0
+        print(f"  {stage:<14} {value:>8.2f}  {share:>4.0%}")
+    print()
+    for path in write_tables(study, args.out):
+        print(f"Wrote {path}")
+
+
+def report_study(args) -> None:
+    study = checked_study(args.study)
+    print(f"Wrote {write_report(study, args.out, args.runs)}")
+
+
+def import_studies(args) -> None:
+    for folder in import_workbook(args.workbook, args.out):
+        print(f"Wrote {folder}")
+
+
+def show_suppliers(args) -> None:
+    for supplier in score_suppliers(args.file):
+        print(f"{supplier.score:>6.1f}  {supplier.risk:<7} {supplier.name}")

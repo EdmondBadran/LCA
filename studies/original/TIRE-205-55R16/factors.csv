@@ -1,0 +1,8 @@
+factor_id,name,unit,climate,energy,water
+ELEC_EU_KWH,"Electricity, EU grid average",kWh,0.35,3.6,0.02
+TRUCK_TKM_EUO06,"Truck, Euro 6, 27t, average load",tonne-km,0.09,1.2,0.0
+NATURAL_RUBBER_KG,Natural rubber (sheet),kg,2.1,40.0,50.0
+SBR_KG,Styrene-butadiene rubber (SBR),kg,2.4,60.0,8.0
+CARBON_BLACK_KG,Carbon black (furnace black),kg,2.9,70.0,2.0
+TEXTILE_POLYESTER_KG,Polyester tire cord,kg,3.2,80.0,3.0
+STEER_WIRE_KG,Steel wire / tire cord,kg,2.2,30.0,10.0

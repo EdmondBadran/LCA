@@ -1,0 +1,57 @@
+name: 13-inch laptop
+owner: Edmond Badran
+date: 2026-12-21
+original: ../original/LAP-13-ALU
+
+goal: >
+  Find where the climate impact of a 13-inch aluminium laptop occurs over its life, and which
+  changes reduce it most. The study is a public portfolio piece. It does not claim that one
+  product is better than another.
+audience: Public
+functional_unit: 4 years of use of one 13-inch laptop, delivered to Berlin
+boundary: Cradle-to-grave
+service_years: 4
+life_years: 4
+shipped_mass_kg: 3.0
+
+method:
+  - "Climate change: greenhouse gases as kg CO2e over 100 years (GWP100), as published by each source."
+  - "Energy and water: secondary results. They cover only the lines that have data, and most of those values are unverified estimates from the original workbook."
+  - "Recycling: cut-off approach. The laptop carries the cost of waste treatment and takes no credit for recovered metal."
+  - "Allocation: none was needed in the foreground. Published factors carry their own allocation choices."
+
+assumptions:
+  - "The shipped mass is 3.0 kg: the parts listed in the inventory, plus 0.25 kg battery, 0.18 kg display and 0.11 kg charger."
+  - "The 1.2 kg of aluminium is the author's original figure and is treated as finished mass. A light 13-inch laptop weighs about 1.3 kg in total, so this is high."
+  - "Three parts missing from the workbook (display, charger, keyboard and small modules) use results published for the Framework Laptop."
+  - "The laptop is used in Germany. The grid is held at its 2025 level for all four years, which is cautious because the grid is getting cleaner."
+  - "Electricity factors are for generation and leave out grid losses."
+  - "Air freight is counted without the extra high-altitude warming effect. Including it would raise the air freight scenario."
+
+limitations:
+  - "Climate change is the only category with full coverage. ISO 14044 expects impact categories that reflect a comprehensive set of issues; toxicity, resource depletion and others are not covered."
+  - "Free data for chips, circuit boards and displays is thin. The chip factor is the largest source of uncertainty."
+  - "About a third of the baseline rests on the Framework Laptop study, so comparing the total with that study is not a fully independent check."
+  - "The uncertainty range covers data quality and quantities. It does not cover choices of method or parts nobody listed."
+  - "No independent critical review has been carried out."
+
+completeness:
+  - {item: Materials and main components, status: Included, comment: "All ten lines of the workbook are kept, with corrected values."}
+  - {item: "Display, charger, keyboard and small modules", status: Added, comment: Missing from the workbook.}
+  - {item: Moving parts to the assembly plant, status: Left out, comment: "About 0.4 kg CO2e in the Framework Laptop study."}
+  - {item: Machining the aluminium enclosure, status: Left out, comment: No public data found. The result is slightly low because of it.}
+  - {item: Repairs in the first four years, status: Left out, comment: Assumed to be none.}
+  - {item: Use, status: Added, comment: Missing from the workbook although its boundary said cradle-to-grave.}
+  - {item: End-of-life, status: Added, comment: Missing from the workbook.}
+
+consistency:
+  - {item: Time, status: Mostly consistent, comment: "Factors date from 2017 to 2026. The battery (2017 to 2018) is the oldest."}
+  - {item: Place, status: Consistent, comment: "Assembly uses the Chinese grid and use the German grid. UK freight factors stand in for global freight."}
+  - {item: Boundaries of the factors, status: Partly consistent, comment: "Chips include packaging estimated at 30 percent or more; upstream wafer materials are not fully covered."}
+  - {item: Recycling rule, status: Consistent, comment: Cut-off is used throughout.}
+
+conclusions:
+  - "Making the laptop matters far more than using it or shipping it by sea."
+  - "The display and the chips are the two largest parts and together about half of the total. The chip factor is the least certain input."
+  - "Keeping the laptop for six years instead of four is the strongest single change tested, even with a new battery."
+  - "Flying the laptop to Europe adds about as much as recycled aluminium saves."

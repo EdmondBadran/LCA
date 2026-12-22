@@ -1,0 +1,7 @@
+line_id,stage,part,factor_id,quantity,unit,note
+1,Raw Material,Bottle preform resin,PET_RESIN_KG,0.045,kg,Workbook source: Ecoinvent 3.9
+2,Raw Material,Cap (polypropylene),PP_KG,0.003,kg,Workbook source: Ecoinvent 3.9
+3,Raw Material,Label film,PETG_LABEL_KG,0.0015,kg,Workbook source: GaBi Plastics
+4,Manufacturing,Injection & stretch blow molding,ELEC_EU_KWH,0.12,kWh,Workbook source: Ecoinvent 3.9
+5,Resource Use,Process cooling water,WATER_L,3.0,L,Workbook source: Ecoinvent 3.9
+6,Transport,Plant → DC (regional),TRUCK_TKM_EUO06,5.0,tonne-km,Workbook source: Ecoinvent 3.9

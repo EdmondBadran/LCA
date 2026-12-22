@@ -1,0 +1,6 @@
+source_id,kind,citation,url
+defra2026,published,"UK Government (2026). GHG Conversion Factors for Company Reporting, flat file, version 1.2. Open Government Licence v3.0.",https://www.gov.uk/government/collections/government-conversion-factors-for-company-reporting
+ember2025,published,"Ember. Yearly electricity data, 2025 emissions intensity of generation. CC BY 4.0.",https://ember-energy.org/data/yearly-electricity-data/
+eu2023,published,"European Commission (2023). Delegated Regulation (EU) 2023/807: default primary energy factor for electricity of 1.9.",https://eur-lex.europa.eu/eli/reg_del/2023/807/oj/eng
+workbook,estimate,"Original Excel workbook by Edmond Badran (2025). The value could not be traced to a published source.",
+estimate,estimate,"Our own estimate; the reasoning is in the note on the line.",

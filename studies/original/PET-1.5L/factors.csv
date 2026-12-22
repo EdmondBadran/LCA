@@ -1,0 +1,7 @@
+factor_id,name,unit,climate,energy,water
+ELEC_EU_KWH,"Electricity, EU grid average",kWh,0.35,3.6,0.02
+TRUCK_TKM_EUO06,"Truck, Euro 6, 27t, average load",tonne-km,0.09,1.2,0.0
+PP_KG,Polypropylene resin,kg,1.7,75.0,3.0
+PET_RESIN_KG,Polyethylene terephthalate (PET) resin,kg,2.8,85.0,2.5
+PETG_LABEL_KG,PETG label film,kg,3.0,90.0,2.5
+WATER_L,Tap water (EU),L,0.0003,0.005,0.1

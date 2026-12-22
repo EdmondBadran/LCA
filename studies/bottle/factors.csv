@@ -1,0 +1,7 @@
+factor_id,name,unit,climate,energy,water,region,year,source,energy_water_source,quality,note
+PET,PET resin,kg,2.8,85,2.5,,,workbook,workbook,4 4 4 3 2,
+PP,"Polypropylene, formed",kg,2.57525292,75,3,UK,2026,defra2026,workbook,2 2 1 2 2,
+FILM,"Plastic film, average",kg,2.91494602,90,2.5,UK,2026,defra2026,workbook,2 2 1 2 3,Used for the PETG label
+GRID_EU,"Electricity, EU",kWh,0.210839,6.84,,EU,2025,ember2025,eu2023,2 1 1 1 1,
+WATER,Tap water,L,0.00019130156,0.005,0.1,UK,2026,defra2026,workbook,2 2 1 2 2,
+TRUCK,"Truck over 33 t, average load",tonne-km,0.09634,1.2,,UK,2026,defra2026,workbook,2 2 1 2 2,0.07835 for the truck plus 0.01799 for producing its fuel

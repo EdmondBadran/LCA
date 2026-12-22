@@ -14,3 +14,4 @@ docs/superpowers/plans/
 .vscode/
 .DS_Store
 htmlcov/
+.claude/

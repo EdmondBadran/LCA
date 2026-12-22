@@ -1,0 +1,16 @@
+name: Passenger car tire 205/55R16
+owner: Edmond Badran
+date: 2026-12-21
+original: ../original/TIRE-205-55R16
+goal: >
+  A small third example that shows the same method on a product made mostly of rubber.
+audience: Public
+functional_unit: One 205/55R16 tire, delivered to a car plant
+boundary: Cradle-to-gate, plus delivery
+shipped_mass_kg: 12.0
+assumptions:
+  - "The tire weighs 12.0 kg, the sum of its materials, and is delivered over 500 km."
+limitations:
+  - "Driving on the tire causes most of its lifetime impact through extra fuel use. That stage is not covered here."
+  - "Climate change is the only category with full coverage."
+  - "The five material factors are unverified estimates from the original workbook."

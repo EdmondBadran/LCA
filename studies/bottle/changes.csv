@@ -1,0 +1,7 @@
+line_id,kind,step,reason
+6,quantity,Freight corrected,5 tonne-km would carry a 50 g bottle 100000 km. Recalculated as mass x 500 km.
+2,factor,Factors replaced,Public UK government factor.
+3,factor,Factors replaced,Public UK government factor for plastic film.
+4,factor,Factors replaced,Current published figure for the EU grid.
+5,factor,Factors replaced,Public UK government factor.
+6,factor,Factors replaced,Public UK government factor including fuel production.

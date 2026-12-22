@@ -1,0 +1,227 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{ study.name }}: life-cycle assessment report</title>
+<style>
+:root { --ink: #1c2321; --soft: #5b6662; --line: #d9dfdc; --paper: #ffffff; --band: #f3f6f4; --bar: #2f6f5e; --up: #a8442a; }
+@media (prefers-color-scheme: dark) {
+  :root { --ink: #e8edeb; --soft: #a3aeaa; --line: #38423f; --paper: #151a18; --band: #1e2522; --bar: #63b39c; --up: #e08a70; }
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--paper); color: var(--ink); font: 16px/1.6 "Segoe UI", system-ui, sans-serif; }
+main { max-width: 60rem; margin: 0 auto; padding: 2.5rem 1rem 4rem; }
+h1 { font-size: 2rem; line-height: 1.2; margin: 0 0 .5rem; text-wrap: balance; }
+h2 { font-size: 1.4rem; margin: 3rem 0 .75rem; padding-top: 1rem; border-top: 2px solid var(--ink); }
+h3 { font-size: 1.05rem; margin: 1.75rem 0 .5rem; }
+p, li { max-width: 44rem; }
+.soft { color: var(--soft); }
+.headline { font-size: 1.2rem; }
+.headline strong { font-size: 2.4rem; line-height: 1.2; }
+.scroll { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; font-size: .92rem; }
+th, td { text-align: left; vertical-align: top; padding: .45rem .7rem .45rem 0; border-bottom: 1px solid var(--line); }
+th { color: var(--soft); font-weight: 600; }
+.n { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.bar { display: block; height: .7rem; min-width: 1px; background: var(--bar); }
+.barcell { width: 35%; min-width: 8rem; vertical-align: middle; }
+.up { color: var(--up); }
+dt { font-weight: 600; margin-top: .75rem; }
+dd { margin: 0; max-width: 44rem; }
+a { color: inherit; }
+.note { background: var(--band); padding: .75rem 1rem; max-width: 46rem; }
+@media print { main { max-width: none; padding: 0; } h2 { break-after: avoid; } tr { break-inside: avoid; } }
+</style>
+</head>
+<body>
+<main>
+<h1>{{ study.name }}: life-cycle assessment</h1>
+<p class="soft">{{ study.info.owner }}. Study date {{ study.info.date }}. Report written {{ written }}.</p>
+<p class="headline"><strong>{{ baseline|num }} kg CO2e</strong><br>{{ study.info.functional_unit }}</p>
+<p>In {{ "{:,}".format(runs) }} random runs, 95% of the results fell between {{ spread.low|num }} and {{ spread.high|num }} kg CO2e, with a median of {{ spread.median|num }}.</p>
+<p class="note">This study is structured following ISO 14040 and ISO 14044. It is a screening study: it has not been independently reviewed and is not certified.</p>
+{% if study.info.conclusions %}
+<ul>
+{% for text in study.info.conclusions %}
+  <li>{{ text }}</li>
+{% endfor %}
+</ul>
+{% endif %}
+
+<h2>1. Goal and scope</h2>
+{% if study.info.goal %}
+<p>{{ study.info.goal }}</p>
+{% endif %}
+<dl>
+  <dt>Functional unit</dt><dd>{{ study.info.functional_unit }}. All results are given for this.</dd>
+  <dt>Boundary</dt><dd>{{ study.info.boundary }}</dd>
+  <dt>Audience</dt><dd>{{ study.info.audience or "Not stated" }}</dd>
+</dl>
+{% for title, key in [("Method", "method"), ("Assumptions", "assumptions"), ("Limitations", "limitations")] %}
+{% if study.info[key] %}
+<h3>{{ title }}</h3>
+<ul>
+{% for text in study.info[key] %}
+  <li>{{ text }}</li>
+{% endfor %}
+</ul>
+{% endif %}
+{% endfor %}
+
+<h2>2. Inventory</h2>
+<p>Everything the product needs over its life. The range is what the uncertainty runs use.</p>
+<div class="scroll"><table>
+<thead><tr><th>Part</th><th>Stage</th><th class="n">Quantity</th><th class="n">Range</th><th>Source and note</th></tr></thead>
+<tbody>
+{% for result in results %}
+{% set line = result.line %}
+<tr><td>{{ line.part }}</td><td>{{ line.stage }}</td>
+<td class="n">{{ "%.5g"|format(line.quantity) }} {{ line.unit }}{{ " a year" if line.per_year }}</td>
+<td class="n">{{ "%.4g"|format(line.low) }} to {{ "%.4g"|format(line.high) }}</td>
+<td>{{ line.source }}{{ ". " ~ line.note if line.note }}</td></tr>
+{% endfor %}
+</tbody></table></div>
+
+<h3>Factors</h3>
+<p>The impact of one unit. Quality is scored from 1 (best) to 5 for reliability, completeness, time, place and technology.</p>
+<div class="scroll"><table>
+<thead><tr><th>Factor</th><th class="n">kg CO2e per unit</th><th>Place, year</th><th>Quality</th><th>Source and note</th></tr></thead>
+<tbody>
+{% for factor in study.factors.values() %}
+<tr><td>{{ factor.name }}</td><td class="n">{{ "%.4g"|format(factor.climate) }} / {{ factor.unit }}</td>
+<td>{{ [factor.region, factor.year]|select|join(", ") or "Not known" }}</td><td class="n">{{ factor.quality|join(" ") }}</td>
+<td>{{ factor.source }}{{ ". " ~ factor.note if factor.note }}</td></tr>
+{% endfor %}
+</tbody></table></div>
+
+<h2>3. Impact assessment</h2>
+<h3>Climate change by stage</h3>
+<div class="scroll"><table>
+<thead><tr><th>Stage</th><th class="n">kg CO2e</th><th class="n">Share</th><th></th></tr></thead>
+<tbody>
+{% for stage, value in stages.items() %}
+<tr><td>{{ stage }}</td><td class="n">{{ value|num }}</td><td class="n">{{ "%.0f%%"|format(100 * value / baseline) }}</td>
+<td class="barcell"><span class="bar" style="width: {{ "%.1f"|format(100 * value / stages.values()|max) }}%"></span></td></tr>
+{% endfor %}
+<tr><th>Total</th><th class="n">{{ baseline|num }}</th><th class="n">100%</th><td></td></tr>
+</tbody></table></div>
+
+<h3>Climate change by part</h3>
+<div class="scroll"><table>
+<thead><tr><th>Part</th><th class="n">kg CO2e</th><th class="n">Share</th><th></th></tr></thead>
+<tbody>
+{% for result in ranked %}
+<tr><td>{{ result.line.part }}</td><td class="n">{{ result.climate|num }}</td><td class="n">{{ "%.1f%%"|format(100 * result.climate / baseline) }}</td>
+<td class="barcell"><span class="bar" style="width: {{ "%.1f"|format(100 * result.climate / ranked[0].climate) }}%"></span></td></tr>
+{% endfor %}
+</tbody></table></div>
+
+<h3>Energy and water</h3>
+<p>These totals are incomplete. Parts without data are left out, not counted as zero, and most values that exist are unverified estimates from the original workbook. Do not quote them as the product's energy or water footprint.</p>
+<div class="scroll"><table>
+<thead><tr><th>Category</th><th class="n">Partial total</th><th class="n">Lines with data, as a share of the climate impact</th></tr></thead>
+<tbody>
+{% for name in ["energy", "water"] %}
+<tr><td>{{ name|capitalize }}</td><td class="n">{{ totals[name]|num }} {{ units[name] }}</td><td class="n">{{ "%.0f%%"|format(100 * coverage[name]) }}</td></tr>
+{% endfor %}
+</tbody></table></div>
+
+<h2>4. Interpretation</h2>
+{% if scenarios %}
+<h3>What if</h3>
+<p>Every scenario uses the same random draws as the baseline, so the last column shows how often it still comes out lower when the data is uncertain.</p>
+<div class="scroll"><table>
+<thead><tr><th>Scenario</th><th class="n">kg CO2e</th><th class="n">Change</th><th class="n">95% range</th><th class="n">Lower than baseline</th></tr></thead>
+<tbody>
+<tr><td>Baseline</td><td class="n">{{ baseline|num }}</td><td></td><td class="n">{{ spread.low|num }} to {{ spread.high|num }}</td><td></td></tr>
+{% for row in scenarios %}
+<tr><td><strong>{{ row.name }}</strong><br><span class="soft">{{ row.description }}</span></td><td class="n">{{ row.climate|num }}</td>
+<td class="n{{ " up" if row.climate > baseline }}">{{ (row.climate - baseline)|signed }}</td>
+<td class="n">{{ row.spread.low|num }} to {{ row.spread.high|num }}</td>
+<td class="n">{{ "%.0f%%"|format(100 * row.spread.chance_lower) }} of runs</td></tr>
+{% endfor %}
+</tbody></table></div>
+{% endif %}
+
+<h3>Sensitivity</h3>
+<p>The total when one input moves to its low or high value and everything else stays put. The largest swings come first.</p>
+<div class="scroll"><table>
+<thead><tr><th>Input</th><th class="n">Low</th><th class="n">High</th><th class="n">Swing</th></tr></thead>
+<tbody>
+{% for swing in swings %}
+<tr><td>{{ swing.name }}</td><td class="n">{{ swing.low|num }}</td><td class="n">{{ swing.high|num }}</td><td class="n">{{ swing.size|num }}</td></tr>
+{% endfor %}
+</tbody></table></div>
+
+{% if study.benchmarks %}
+<h3>Compared with published results</h3>
+<p>A plausibility check, not a ranking. The products and methods differ.</p>
+<div class="scroll"><table>
+<thead><tr><th>Study</th><th class="n">kg CO2e</th><th>What differs</th></tr></thead>
+<tbody>
+<tr><td>This study</td><td class="n">{{ baseline|num }}</td><td></td></tr>
+{% for row in study.benchmarks %}
+<tr><td>{% if row.url %}<a href="{{ row.url }}">{{ row.name }}</a>{% else %}{{ row.name }}{% endif %}</td><td class="n">{{ row.climate }}</td><td>{{ row.comment }}</td></tr>
+{% endfor %}
+</tbody></table></div>
+{% endif %}
+
+{% for title, key in [("Completeness check", "completeness"), ("Consistency check", "consistency")] %}
+{% if study.info[key] %}
+<h3>{{ title }}</h3>
+<div class="scroll"><table>
+<thead><tr><th>Item</th><th>Status</th><th>Comment</th></tr></thead>
+<tbody>
+{% for row in study.info[key] %}
+<tr><td>{{ row["item"] }}</td><td>{{ row.status }}</td><td>{{ row.comment }}</td></tr>
+{% endfor %}
+</tbody></table></div>
+{% endif %}
+{% endfor %}
+
+<h3>Automatic data checks</h3>
+{% if warnings %}
+<ul>
+{% for text in warnings %}
+  <li>{{ text }}</li>
+{% endfor %}
+</ul>
+{% else %}
+<p>No warnings.</p>
+{% endif %}
+
+{% if changes %}
+<h2>5. What changed from the original workbook</h2>
+<p>The study began as an Excel workbook that gave {{ original_total|num }} kg CO2e once its double-counted manufacturing lines were fixed. Each correction below shows its effect, and together they add up exactly to the new total.</p>
+<div class="scroll"><table>
+<thead><tr><th>Step</th><th class="n">Effect (kg CO2e)</th></tr></thead>
+<tbody>
+<tr><td>Original workbook</td><td class="n">{{ "%.4g"|format(original_total) }}</td></tr>
+{% for step, effect in steps.items() %}
+<tr><td>{{ step }}</td><td class="n{{ " up" if effect > 0 }}">{{ "%+.3g"|format(effect) }}</td></tr>
+{% endfor %}
+<tr><th>This study</th><th class="n">{{ "%.4g"|format(baseline) }}</th></tr>
+</tbody></table></div>
+<h3>Every correction</h3>
+<div class="scroll"><table>
+<thead><tr><th>Part</th><th class="n">Before</th><th class="n">After</th><th class="n">Effect</th><th>Reason</th></tr></thead>
+<tbody>
+{% for change in changes %}
+<tr><td>{{ change.part }}</td><td class="n">{{ change.before }}</td><td class="n">{{ change.after }}</td><td class="n">{{ "%+.3g"|format(change.effect) }}</td><td>{{ change.reason }}</td></tr>
+{% endfor %}
+</tbody></table></div>
+{% endif %}
+
+{% if study.sources %}
+<h2>Sources</h2>
+<dl>
+{% for row in study.sources.values() %}
+  <dt>{{ row.source_id }}{{ " (estimate)" if row.kind == "estimate" }}</dt>
+  <dd>{{ row.citation }}{% if row.url %} <a href="{{ row.url }}">Link</a>{% endif %}</dd>
+{% endfor %}
+</dl>
+{% endif %}
+</main>
+</body>
+</html>

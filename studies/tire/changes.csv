@@ -1,0 +1,4 @@
+line_id,kind,step,reason
+7,quantity,Freight corrected,50 tonne-km would carry a 12 kg tire 4167 km on a leg described as regional. Recalculated as mass x 500 km.
+6,factor,Factors replaced,Current published figure for the EU grid.
+7,factor,Factors replaced,Public UK government factor including fuel production.

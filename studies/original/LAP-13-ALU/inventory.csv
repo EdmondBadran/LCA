@@ -1,0 +1,11 @@
+line_id,stage,part,factor_id,quantity,unit,note
+1,Raw Material,CNC-milled unibody enclosure,ALUMINIUM_PRIMARY_KG,1.2,kg,Workbook source: Ecoinvent 3.9
+2,Raw Material,Keycaps & internal mounts,ABS_KG,0.2,kg,Workbook source: GaBi Plastics
+3,Raw Material,Display cover glass,GLASS_SODA_LIME_KG,0.25,kg,Workbook source: Ecoinvent 3.9
+4,Component,Battery pack (capacity),BATTERY_NMC_KWH,0.6,kWh capacity,Workbook source: Ecoinvent 3.9
+5,Component,PCBs (motherboard + daughterboards),PCB_FR4_KG,0.3,kg,Workbook source: GaBi Electronics
+6,Component,ICs front-end (die area total),SEMICON_FAB_CM2,12.0,cm^2,Workbook source: Ecoinvent 3.9
+7,Manufacturing,Assembly electricity (CN),ELEC_CN_KWH,5.0,kWh,Workbook source: Ecoinvent 3.9
+8,Packaging,Retail packaging,CARDBOARD_KG,0.5,kg,Workbook source: Ecoinvent 3.9
+9,Transport,Shenzhen → Rotterdam (ocean),SHIP_TKM_OCEAN,20000.0,tonne-km,Workbook source: GaBi Transport
+10,Transport,Rotterdam → Berlin (truck),TRUCK_TKM_EUO06,1.5,tonne-km,Workbook source: Ecoinvent 3.9

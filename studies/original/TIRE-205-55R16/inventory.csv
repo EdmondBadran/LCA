@@ -1,0 +1,8 @@
+line_id,stage,part,factor_id,quantity,unit,note
+1,Raw Material,Tread & carcass (NR fraction),NATURAL_RUBBER_KG,3.5,kg,Workbook source: Ecoinvent 3.9
+2,Raw Material,Synthetic rubber (SBR),SBR_KG,4.1,kg,Workbook source: Ecoinvent 3.9
+3,Raw Material,Reinforcing filler,CARBON_BLACK_KG,2.5,kg,Workbook source: Ecoinvent 3.9
+4,Raw Material,Bead wire & belts,STEER_WIRE_KG,1.5,kg,Workbook source: GaBi Steel
+5,Raw Material,Polyester cord,TEXTILE_POLYESTER_KG,0.4,kg,Workbook source: Ecoinvent 3.9
+6,Manufacturing,"Mixing, calendaring, vulcanization",ELEC_EU_KWH,2.5,kWh,Workbook source: Ecoinvent 3.9
+7,Transport,Plant → OEM (regional),TRUCK_TKM_EUO06,50.0,tonne-km,Workbook source: GaBi Transport

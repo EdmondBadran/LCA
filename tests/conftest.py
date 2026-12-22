@@ -1,71 +1,52 @@
-"""Shared fixtures: a tiny hand-checkable study and a LineResult factory."""
-
-from collections.abc import Callable
+from pathlib import Path
 
 import pytest
 
-from lca.models import (
-    Impacts,
-    InventoryLine,
-    LineResult,
-    Process,
-    Project,
-    Study,
-)
+from lca.study import Factor, Line, Study
+
+ROOT = Path(__file__).parent.parent
 
 
 @pytest.fixture
-def tiny_study() -> Study:
-    """One product, two scenarios.
+def small_study() -> Study:
+    """A lamp that is easy to check by hand.
 
-    P1/Base: gwp 9.0, energy 86.0, water 24.2. P1/Alt: gwp 2.0, energy 25.0, water 12.0.
+    2 kg of steel at 3 = 6, and 10 kWh a year at 0.5 for 4 years = 20. Total 26 kg CO2e.
     """
-    processes = {
-        "STEEL": Process("STEEL", "Material", "Steel", "kg", 2.0, 25.0, 12.0),
-        "ELEC": Process("ELEC", "Energy", "Electricity", "kWh", 0.5, 3.6, 0.02),
-    }
-    inventory = (
-        InventoryLine(
-            "P1", "Product One", "Base", 1, "Raw Material", "STEEL", "Steel body",
-            2.0, 0.0, "kg", "Test",
-        ),
-        InventoryLine(
-            "P1", "Product One", "Base", 2, "Manufacturing", "ELEC", "Assembly",
-            10.0, 1.0, "kWh", "Test",
-        ),
-        InventoryLine(
-            "P1", "Product One", "Alt", 1, "Raw Material", "STEEL", "Steel body",
-            1.0, 0.0, "kg", "Test",
-        ),
+    return Study(
+        folder=Path("."),
+        info={"name": "Lamp", "service_years": 4, "life_years": 4},
+        factors={
+            "STEEL": Factor("STEEL", "Steel", "kg", 3.0, energy=25.0, quality=(2, 2, 2, 2, 2)),
+            "GREEN_STEEL": Factor("GREEN_STEEL", "Green steel", "kg", 1.0),
+            "POWER": Factor("POWER", "Electricity", "kWh", 0.5),
+        },
+        lines=[
+            Line(1, "Raw Material", "Body", "STEEL", 2.0, 1.0, 3.0, "kg"),
+            Line(2, "Use", "Light", "POWER", 10.0, 10.0, 10.0, "kWh", per_year=True),
+        ],
     )
-    project = Project(
-        "Tiny", "1 unit", "Cradle-to-Gate", "Internal", "Internal review", "Tester", "2026-01-01"
-    )
-    return Study(project, processes, inventory, suppliers=(), notes=())
 
 
 @pytest.fixture
-def make_result() -> Callable[..., LineResult]:
-    """Return a factory that builds a LineResult without any calculation."""
+def write_study(tmp_path):
+    """Write a minimal study folder and return it. Files can be replaced by keyword."""
 
-    def factory(
-        product_id: str = "P1",
-        product_name: str = "Product One",
-        process_id: str = "STEEL",
-        gwp: float = 0.0,
-        energy: float = 0.0,
-        water: float = 0.0,
-        stage: str = "Raw Material",
-        scenario: str = "Base",
-        line_id: int = 1,
-        description: str = "",
-        unit: str = "kg",
-        not_covered: tuple[str, ...] = (),
-    ) -> LineResult:
-        line = InventoryLine(
-            product_id, product_name, scenario, line_id, stage, process_id, description,
-            1.0, 0.0, unit, "Test",
-        )
-        return LineResult(line, Impacts(gwp, energy, water), None, True, not_covered)
+    def write(**files) -> Path:
+        content = {
+            "study.yaml": "name: Lamp\n",
+            "factors.csv": "factor_id,unit,climate\nSTEEL,kg,3\n",
+            "inventory.csv": (
+                "line_id,stage,part,factor_id,quantity,unit\n1,Raw Material,Body,STEEL,2,kg\n"
+            ),
+        }
+        for name, text in files.items():
+            stem, _, suffix = name.rpartition("_")
+            content[f"{stem}.{suffix}"] = text
+        folder = tmp_path / "lamp"
+        folder.mkdir(exist_ok=True)
+        for name, text in content.items():
+            (folder / name).write_text(text, encoding="utf-8")
+        return folder
 
-    return factory
+    return write

@@ -1,0 +1,17 @@
+line_id,stage,part,factor_id,quantity,low,high,unit,per,original_line,source,note
+1,Raw Material,Aluminium enclosure,ALU_PRIMARY,1.2,0.6,1.3,kg,unit,1,workbook,"The low end reflects light 13-inch laptops, which weigh about 1.3 kg in total"
+2,Raw Material,Keycaps and internal mounts,PLASTIC,0.2,0.15,0.25,kg,unit,2,workbook,
+3,Raw Material,Display cover glass,GLASS,0.25,0.15,0.3,kg,unit,3,workbook,
+4,Component,Battery,BATTERY,0.06,0.05,0.07,kWh capacity,unit,4,estimate,60 Wh. The workbook had 600 Wh.
+5,Component,Circuit boards,PCB,0.03,0.025,0.04,m2,unit,5,framework2022,About 300 cm2. The Framework mainboard alone is 229.5 cm2.
+6,Component,Chips,CHIPS,12,9,15,cm2,unit,6,workbook,The memory and storage dies of the Framework Laptop add up to about 13 cm2
+11,Component,Display,DISPLAY,1,0.9,1.1,piece,unit,,framework2022,
+12,Component,Charger,CHARGER,1,0.9,1.3,piece,unit,,framework2022,
+13,Component,Keyboard and small modules,MODULES,1,0.8,1.2,set,unit,,framework2022,
+7,Manufacturing,Assembly electricity,GRID_CN,5,3.89,7,kWh,unit,7,workbook,The low end is the literature average quoted by Fraunhofer IZM
+8,Packaging,Retail box,CARDBOARD,0.5,0.3,0.6,kg,unit,8,workbook,
+9,Transport,Sea freight Shenzhen to Rotterdam,SHIP,54.618,36.4,80,tonne-km,unit,9,distance,3.0 kg x 18206 km. The high end covers the route around Africa.
+10,Transport,Truck Rotterdam to Berlin,TRUCK,2.07,1.4,2.5,tonne-km,unit,10,distance,3.0 kg x 690 km
+14,Use,Charging the laptop,GRID_DE,15.4,10,30,kWh,year,,framework2022,Rated yearly use of the Framework Laptop. Heavy use can be about double.
+15,End-of-Life,Shredding and treatment,EOL_DEVICE,2.5,1.5,3.0,kg,unit,,estimate,Shipped mass without the 0.5 kg box
+16,End-of-Life,Recycling the box,EOL_CARDBOARD,0.5,0.3,0.6,kg,unit,,estimate,

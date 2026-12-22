@@ -1,0 +1,25 @@
+- id: recycled
+  name: Recycled aluminium
+  description: The enclosure is made from recycled aluminium.
+  lines: [{line: 1, factor: ALU_RECYCLED}]
+- id: clean_assembly
+  name: Low-carbon assembly
+  description: Final assembly runs on Norway's electricity mix instead of China's.
+  lines: [{line: 7, factor: GRID_NO}]
+- id: longer_life
+  name: Six-year life
+  description: The laptop lasts six years instead of four and gets one new battery. Results are still for four years of use.
+  life_years: 6
+  lines: [{line: 4, quantity: 0.12}]
+- id: air_freight
+  name: Air freight
+  description: The laptop flies from Shenzhen to Europe instead of going by sea.
+  lines: [{line: 9, factor: AIR, quantity: 27.759, low: 18.5, high: 32.4}]
+- id: combined
+  name: Best combination
+  description: Recycled aluminium, low-carbon assembly and a six-year life together.
+  life_years: 6
+  lines:
+    - {line: 1, factor: ALU_RECYCLED}
+    - {line: 7, factor: GRID_NO}
+    - {line: 4, quantity: 0.12}
