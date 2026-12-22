@@ -6,7 +6,8 @@ Present tense, no history. Reasons are in [MEMORY.md](MEMORY.md); the plan and i
 ## Stack
 
 Python 3.10+, `openpyxl`, `PyYAML`, `Jinja2`. Tests use `pytest`, style uses `ruff` (100 columns).
-GitHub Actions runs both on Python 3.10 to 3.12. Nothing is hosted; there is no database or login.
+GitHub Actions runs both on Python 3.10 to 3.12, and builds the website from `main` for GitHub Pages
+(https://edmondbadran.github.io/LCA/). There is no database or login.
 
 ## Layout
 
@@ -89,6 +90,6 @@ Laptop 135.34 kg CO2e (95% range 117 to 167), bottle 0.166, tire 30.13, kettle e
 
 ## Not done
 
-Energy and water corrections are not itemised in the change log. The plain-English walkthrough, publishing. No independent
+Energy and water corrections are not itemised in the change log. The plain-English walkthrough. No independent
 critical review. The program has not run on macOS or Linux. Energy and water
 cannot be entered in it. Nobody has checked the study against the text of the ISO standards themselves.

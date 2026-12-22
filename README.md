@@ -4,6 +4,9 @@ I started with an Excel workbook that put a 13-inch laptop at 368 kg CO2e, once 
 formulas was fixed (it showed 371). This project is what happened when I took that number seriously. The corrected answer is **135 kg CO2e over four years of
 use**, with a 95% range of 117 to 167.
 
+**[See the animated study](https://edmondbadran.github.io/LCA/)**, or
+[assess your own product](https://edmondbadran.github.io/LCA/download.html).
+
 The study is structured following ISO 14040 and ISO 14044. It is a screening study, nobody independent
 has reviewed it, and it makes no claim to meet every requirement of the standards.
 
