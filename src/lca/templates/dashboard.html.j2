@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{ project.title }} - LCA dashboard</title>
+<style>
+  :root {
+    --ink: #1c2530;
+    --muted: #5b6673;
+    --line: #dfe4ea;
+    --soft: #f5f7f9;
+    --accent: #1b6b5a;
+    --accent-soft: #d6ebe5;
+    --high: #b42318;
+    --high-bg: #fde7e4;
+    --medium: #8a5a00;
+    --medium-bg: #fff1d1;
+    --low: #146c3a;
+    --low-bg: #dff3e6;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    padding: 2.5rem 1.5rem 3rem;
+    color: var(--ink);
+    background: #fff;
+    font: 15px/1.5 -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  }
+  main { max-width: 60rem; margin: 0 auto; }
+  h1 { margin: 0 0 1rem; font-size: 1.9rem; line-height: 1.2; }
+  h2 { margin: 0 0 .25rem; font-size: 1.3rem; }
+  h3 {
+    margin: 1.5rem 0 .5rem;
+    font-size: .8rem;
+    letter-spacing: .06em;
+    text-transform: uppercase;
+    color: var(--muted);
+    break-after: avoid;
+  }
+  code { font-family: ui-monospace, Consolas, "Courier New", monospace; font-size: .9em; }
+  .eyebrow {
+    margin: 0 0 .25rem;
+    font-size: .8rem;
+    font-weight: 600;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    color: var(--accent);
+  }
+  .muted { color: var(--muted); }
+  .note { margin: .5rem 0 0; font-size: .85rem; color: var(--muted); }
+
+  .facts {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr));
+    gap: .75rem 1.5rem;
+    margin: 0;
+    padding: 1rem 1.25rem;
+    background: var(--soft);
+    border-radius: 6px;
+  }
+  .facts dt { font-size: .75rem; letter-spacing: .05em; text-transform: uppercase; color: var(--muted); }
+  .facts dd { margin: 0; }
+
+  section { margin-top: 2.5rem; }
+  .run { padding-top: 1.5rem; border-top: 2px solid var(--ink); }
+
+  .totals {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr));
+    gap: 1rem;
+    margin-top: 1rem;
+  }
+  .total { padding: .75rem 1rem; border: 1px solid var(--line); border-left: 4px solid var(--accent); border-radius: 4px; }
+  .total .label { display: block; font-size: .8rem; color: var(--muted); }
+  .total .value { font-size: 1.7rem; font-weight: 600; font-variant-numeric: tabular-nums; }
+  .total .gap { display: block; margin-top: .15rem; font-size: .75rem; font-weight: 600; color: var(--medium); }
+
+  table { width: 100%; border-collapse: collapse; font-size: .9rem; }
+  th, td { padding: .45rem .6rem; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+  thead th { font-size: .75rem; letter-spacing: .04em; text-transform: uppercase; color: var(--muted); border-bottom: 2px solid var(--ink); }
+  tfoot th, tfoot td { font-weight: 600; border-bottom: 0; border-top: 2px solid var(--ink); }
+  tbody tr:nth-child(even) { background: var(--soft); }
+  tbody th { font-weight: 600; }
+  th .muted { font-weight: 400; }
+  tr { break-inside: avoid; }
+  .num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .bar-cell { width: 35%; vertical-align: middle; }
+  .bar { display: block; width: 100%; height: .7rem; background: var(--line); }
+  .bar rect { fill: var(--accent); }
+
+  .badge {
+    display: inline-block;
+    padding: .05rem .5rem;
+    border-radius: 999px;
+    font-size: .75rem;
+    font-weight: 600;
+    white-space: nowrap;
+    background: var(--soft);
+    color: var(--muted);
+  }
+  .error, .risk-high { background: var(--high-bg); color: var(--high); }
+  .warning, .risk-medium { background: var(--medium-bg); color: var(--medium); }
+  .risk-low { background: var(--low-bg); color: var(--low); }
+  .quality-high { background: var(--accent); color: #fff; }
+  .quality-medium { background: var(--accent-soft); color: var(--accent); }
+
+  .issues { margin: .75rem 0 0; padding: 0; list-style: none; }
+  .issues li { padding: .35rem 0; border-bottom: 1px solid var(--line); }
+  .issues code { margin: 0 .25rem; }
+
+  footer { margin-top: 3rem; padding-top: 1rem; border-top: 1px solid var(--line); font-size: .8rem; color: var(--muted); }
+
+  @page { margin: 14mm; }
+  @media print {
+    body { padding: 0; font-size: 11pt; }
+    .badge, .total, .bar, .bar rect, .facts, tbody tr { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+  }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <p class="eyebrow">Life-cycle assessment</p>
+    <h1>{{ project.title }}</h1>
+    <dl class="facts">
+      {% for label, value in facts %}
+      <div><dt>{{ label }}</dt><dd>{{ value }}</dd></div>
+      {% endfor %}
+    </dl>
+  </header>
+
+  <section>
+    <h2>Validation</h2>
+    {% if issues %}
+    <ul class="issues">
+      {% for issue in issues %}
+      <li><span class="badge {{ issue.level }}">{{ issue.level|upper }}</span> <code>{{ issue.code }}</code> {{ issue.message }}</li>
+      {% endfor %}
+    </ul>
+    {% else %}
+    <p class="muted">No validation issues.</p>
+    {% endif %}
+  </section>
+
+  {% for s in sections %}
+  <section class="run">
+    <h2>{{ s.product_name }}</h2>
+    <p class="muted"><code>{{ s.product_id }}</code> &middot; Scenario <strong>{{ s.scenario }}</strong></p>
+
+    <div class="totals">
+      {% for key, label in impact_labels.items() %}
+      <div class="total"><span class="label">{{ label }}</span><span class="value">{{ s.totals.get(key)|num }}</span>{% if s.gaps.get(key, 0) > 0 %}<span class="gap">partial: {{ s.gaps[key] }} of {{ s.line_count }} lines not covered</span>{% endif %}</div>
+      {% endfor %}
+    </div>
+
+    <h3>{{ impact_labels.gwp }} by life-cycle stage</h3>
+    <table>
+      <thead><tr><th scope="col">Stage</th><th scope="col" class="num">GWP</th><th scope="col" class="num">Share</th><th scope="col"></th></tr></thead>
+      <tbody>
+        {% for stage in s.stages %}
+        <tr>
+          <th scope="row">{{ stage.name }}</th>
+          <td class="num">{{ stage.gwp|num }}</td>
+          <td class="num">{{ stage.share|pct }}</td>
+          <td class="bar-cell"><svg class="bar" viewBox="0 0 100 10" preserveAspectRatio="none" role="img" aria-label="{{ stage.share|pct }} of total"><rect width="{{ stage.bar_width|round(1) }}" height="10"/></svg></td>
+        </tr>
+        {% endfor %}
+      </tbody>
+      <tfoot><tr><th scope="row">Total</th><td class="num">{{ s.totals.gwp|num }}</td><td></td><td></td></tr></tfoot>
+    </table>
+
+    <h3>Top contributors to {{ impact_labels.gwp }}</h3>
+    <table>
+      <thead><tr><th scope="col" class="num">#</th><th scope="col">Inventory line</th><th scope="col">Stage</th><th scope="col" class="num">GWP</th><th scope="col" class="num">Share</th></tr></thead>
+      <tbody>
+        {% for c in s.contributors %}
+        <tr>
+          <td class="num">{{ c.rank }}</td>
+          <td>{{ c.result.line.description }} <code class="muted">{{ c.result.line.process_id }}</code></td>
+          <td>{{ c.result.line.stage }}</td>
+          <td class="num">{{ c.result.impacts.gwp|num }}</td>
+          <td class="num">{{ c.share|pct }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </section>
+  {% else %}
+  <section class="run">
+    <p class="muted">No results to display.</p>
+  </section>
+  {% endfor %}
+
+  {% if supplier_scores %}
+  <section>
+    <h2>Supplier risk</h2>
+    <table>
+      <thead><tr><th scope="col">Supplier</th><th scope="col">Process</th><th scope="col" class="num">ESI</th><th scope="col">Risk</th></tr></thead>
+      <tbody>
+        {% for score in supplier_scores %}
+        <tr>
+          <th scope="row">{{ score.supplier.name }}</th>
+          <td><code>{{ score.supplier.process_id }}</code></td>
+          <td class="num">{{ "%.1f"|format(score.esi) }}</td>
+          <td><span class="badge risk-{{ score.risk|lower }}">{{ score.risk }}</span></td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    <p class="note">ESI is the environmental sustainability index (0 to 100, higher is better).</p>
+  </section>
+  {% endif %}
+
+  {% if interpretation %}
+  <section>
+    <h2>Interpretation</h2>
+    <table>
+      <thead><tr><th scope="col">Hotspot</th><th scope="col" class="num">Share</th><th scope="col">Data quality</th><th scope="col">Insight</th><th scope="col">Recommendation</th></tr></thead>
+      <tbody>
+        {% for row in interpretation %}
+        <tr>
+          <th scope="row">{{ row.note.stage_label }}<br><span class="muted">{{ product_names.get(row.note.product_id, row.note.product_id) }} &middot; {{ impact_labels.get(row.note.impact, row.note.impact) }}</span></th>
+          <td class="num">{{ row.share|pct }}</td>
+          <td><span class="badge quality-{{ row.data_quality|lower }}">{{ row.data_quality }}</span></td>
+          <td>{{ row.note.insight }}</td>
+          <td>{{ row.note.recommendation }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    <p class="note">The data-quality flag rises with the process's share of the product total.</p>
+  </section>
+  {% endif %}
+
+  <footer>Each line's impact is its input quantity times the process factor; stage totals add up to the product total. Generated by lca-tool {{ version }}.</footer>
+</main>
+</body>
+</html>

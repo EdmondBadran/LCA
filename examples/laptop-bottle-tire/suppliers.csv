@@ -1,0 +1,18 @@
+supplier_id,name,process_id,material,region,supply_share_pct,emission_factor,renewable_pct,certifications
+S-Hydro,Hydro Aluminium ASA,ALUMINIUM_PRIMARY_KG,Primary aluminum ingots,Norway,40.0,6.5,95.0,ISO14001;RE100
+S-ARCM,ArcelorMittal Europe,STEEL_LOWALLOY_KG,Low-alloy steel (fixtures),Germany,20.0,2.0,50.0,ISO14001
+S-CATL,CATL,BATTERY_NMC_KWH,Li-ion NMC cells,China,60.0,70.0,30.0,ISO14001;ISO45001
+S-LGES,LG Energy Solution,BATTERY_NMC_KWH,Li-ion NMC cells,Poland,40.0,60.0,55.0,ISO14001;RE100
+S-COR,Corning Inc.,GLASS_SODA_LIME_KG,Display cover glass,USA,100.0,1.1,30.0,ISO14001
+S-PCB,AT&S; Austria,PCB_FR4_KG,FR4 PCBs,Austria,70.0,16.0,60.0,ISO14001
+S-TSMC,TSMC,SEMICON_FAB_CM2,Semiconductor front-end,Taiwan,100.0,4.5,40.0,ISO14001;RE100
+S-FOX,Foxconn (Shenzhen),ELEC_CN_KWH,Final assembly electricity,China,100.0,0.6,20.0,ISO14001
+S-INDO,Indorama Ventures,PET_RESIN_KG,PET resin chips,EU (NL/BE),70.0,2.6,45.0,ISO14001
+S-BOR,Borealis,PP_KG,Polypropylene resin (caps),Belgium,100.0,1.6,55.0,ISO14001
+S-UPM,UPM Raflatac,PETG_LABEL_KG,PETG label film,Poland,100.0,2.9,50.0,ISO14001;FSC CoC
+S.ALPHA,ALPLA Group,ELEC_EU_KWH,Bottle molding electricity,Austria,100.0,0.35,65.0,ISO14001;RE100
+S-MICHELIN,Michelin (NR sourcing),NATURAL_RUBBER_KG,Natural rubber sheets,Thailand/Vietnam,60.0,2.0,15.0,SMETA;FSC
+S-TRINSEO,Trinseo,SBR_KG,Styrene-butadiene rubber,Germany,70.0,2.3,35.0,ISO14001
+S-CABOT,Cabot Corp.,CARBON_BLACK_KG,Carbon black (furnace),Italy,80.0,2.7,25.0,ISO14001
+S-BEKAERT,Bekaert,STEEL_WIRE_KG,Tire steel cord,Belgium,100.0,2.1,40.0,ISO14001
+S-OEMPLANT,Continental Plant (DE),ELEC_EU_KWH,Vulcanization electricity,Germany,100.0,0.35,60.0,ISO14001

@@ -1,0 +1,11 @@
+impact,product_id,process_id,stage_label,insight,recommendation
+gwp,LAP-13-ALU,BATTERY_NMC_KWH,Component (Laptop),Battery cell production dominates due to electricity intensity.,Source from higher-renewable plants; increase recycled metals.
+gwp,LAP-13-ALU,ALUMINIUM_PRIMARY_KG,Raw Material (Laptop),Primary aluminum has high embodied carbon.,Shift to recycled/low-carbon smelters (NO/CA).
+energy,LAP-13-ALU,ELEC_CN_KWH,Manufacturing (Laptop),Assembly energy under coal-heavy grid.,Move assembly to cleaner grids or procure RE PPAs.
+water,LAP-13-ALU,PCB_FR4_KG,Component (Laptop),PCB manufacturing uses process water and chemicals.,Closed-loop water; wastewater treatment.
+gwp,PET-1.5L,PET_RESIN_KG,Raw Material (1.5L Bottle),Resin dominates; molding energy minor.,Increase rPET content (50%+) & lightweight.
+energy,PET-1.5L,ELEC_EU_KWH,Manufacturing (1.5L Bottle),Electricity for injection/stretch blow molding,Optimize cycle time; heat recovery.
+water,PET-1.5L,WATER_L,Resource Use (1.5L Bottle),Cooling water usage,Recirculating chillers; leak audits.
+gwp,TIRE-205-55R16,SBR_KG,Raw Material (Tire),Synthetic rubber & carbon black major drivers,Bio-based SBR; recovered carbon black.
+gwp,TIRE-205-55R16,CARBON_BLACK_KG,Raw Material  (Tire),Furnace black energy-intense process,Suppliers with waste-gas recovery/low-carbon fuels.
+energy,TIRE-205-55R16,ELEC_EU_KWH,Manafacturing (Tire),Vulcanization energy significant,Insulation; press scheduling; RE procurement.

@@ -1,0 +1,24 @@
+product_id,product_name,scenario,line_id,stage,process_id,description,quantity_in,quantity_out,unit,source
+LAP-13-ALU,13-inch Laptop (aluminum unibody),Base,1,Raw Material,ALUMINIUM_PRIMARY_KG,CNC-milled unibody enclosure,1.2,0.0,kg,Ecoinvent 3.9
+LAP-13-ALU,13-inch Laptop (aluminum unibody),Base,2,Raw Material,ABS_KG,Keycaps & internal mounts,0.2,0.0,kg,GaBi Plastics
+LAP-13-ALU,13-inch Laptop (aluminum unibody),Base,3,Raw Material,GLASS_SODA_LIME_KG,Display cover glass,0.25,0.0,kg,Ecoinvent 3.9
+LAP-13-ALU,13-inch Laptop (aluminum unibody),Base,4,Component,BATTERY_NMC_KWH,Battery pack (capacity),0.6,0.0,kWh capacity,Ecoinvent 3.9
+LAP-13-ALU,13-inch Laptop (aluminum unibody),Base,5,Component,PCB_FR4_KG,PCBs (motherboard + daughterboards),0.3,0.0,kg,GaBi Electronics
+LAP-13-ALU,13-inch Laptop (aluminum unibody),Base,6,Component,SEMICON_FAB_CM2,ICs front-end (die area total),12.0,0.0,cm^2,Ecoinvent 3.9
+LAP-13-ALU,13-inch Laptop (aluminum unibody),Base,7,Manufacturing,ELEC_CN_KWH,Assembly electricity (CN),5.0,1.0,kWh,Ecoinvent 3.9
+LAP-13-ALU,13-inch Laptop (aluminum unibody),Base,8,Packaging,CARDBOARD_KG,Retail packaging,0.5,0.0,kg,Ecoinvent 3.9
+LAP-13-ALU,13-inch Laptop (aluminum unibody),Base,9,Transport,SHIP_TKM_OCEAN,Shenzhen → Rotterdam (ocean),20000.0,0.0,tonne-km,GaBi Transport
+LAP-13-ALU,13-inch Laptop (aluminum unibody),Base,10,Transport,TRUCK_TKM_EUO06,Rotterdam → Berlin (truck),1.5,0.0,tonne-km,Ecoinvent 3.9
+PET-1.5L,1.5 L PET Water Bottle,Base,1,Raw Material,PET_RESIN_KG,Bottle preform resin,0.045,0.0,kg,Ecoinvent 3.9
+PET-1.5L,1.5 L PET Water Bottle,Base,2,Raw Material,PP_KG,Cap (polypropylene),0.003,0.0,kg,Ecoinvent 3.9
+PET-1.5L,1.5 L PET Water Bottle,Base,3,Raw Material,PETG_LABEL_KG,Label film,0.0015,0.0,kg,GaBi Plastics
+PET-1.5L,1.5 L PET Water Bottle,Base,4,Manufacturing,ELEC_EU_KWH,Injection & stretch blow molding,0.12,1.0,kWh,Ecoinvent 3.9
+PET-1.5L,1.5 L PET Water Bottle,Base,5,Resource Use,WATER_L,Process cooling water,3.0,0.0,L,Ecoinvent 3.9
+PET-1.5L,1.5 L PET Water Bottle,Base,6,Transport,TRUCK_TKM_EUO06,Plant → DC (regional),5.0,0.0,tonne-km,Ecoinvent 3.9
+TIRE-205-55R16,Passenger Car Tire 205/55R16,Base,1,Raw Material,NATURAL_RUBBER_KG,Tread & carcass (NR fraction),3.5,0.0,kg,Ecoinvent 3.9
+TIRE-205-55R16,Passenger Car Tire 205/55R16,Base,2,Raw Material,SBR_KG,Synthetic rubber (SBR),4.1,0.0,kg,Ecoinvent 3.9
+TIRE-205-55R16,Passenger Car Tire 205/55R16,Base,3,Raw Material,CARBON_BLACK_KG,Reinforcing filler,2.5,0.0,kg,Ecoinvent 3.9
+TIRE-205-55R16,Passenger Car Tire 205/55R16,Base,4,Raw Material,STEEL_WIRE_KG,Bead wire & belts,1.5,0.0,kg,GaBi Steel
+TIRE-205-55R16,Passenger Car Tire 205/55R16,Base,5,Raw Material,TEXTILE_POLYESTER_KG,Polyester cord,0.4,0.0,kg,Ecoinvent 3.9
+TIRE-205-55R16,Passenger Car Tire 205/55R16,Base,6,Manufacturing,ELEC_EU_KWH,"Mixing, calendaring, vulcanization",2.5,1.0,kWh,Ecoinvent 3.9
+TIRE-205-55R16,Passenger Car Tire 205/55R16,Base,7,Transport,TRUCK_TKM_EUO06,Plant → OEM (regional),50.0,0.0,tonne-km,GaBi Transport
