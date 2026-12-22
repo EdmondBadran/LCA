@@ -4,11 +4,13 @@ Every figure on the page comes from the calculation. Python draws the finished c
 also works without JavaScript; the script only replays how they came about.
 """
 
+import zipfile
 from pathlib import Path
 
 from lca.impacts import Result, by_stage, calculate
-from lca.report import gather, page_environment, write_report, write_tables
+from lca.report import gather, page_environment, write_report, write_table
 from lca.scenarios import all_versions
+from lca.screening import FILE_NAME, write_workbook
 from lca.study import LcaError, Study
 
 # The layers of the opening drawing, from top to bottom. Parts that are not named here end up in
@@ -28,6 +30,8 @@ SHORT_NAMES = {
     "Assembly electricity": "Assembly",
 }
 SMALL = 2.0  # kg CO2e; the flow chart puts anything below this together
+PROGRAM = "lca-program.zip"
+PROGRAM_FILES = ("README.md", "LICENSE", "pyproject.toml", "start.bat", "start.sh", "src/lca", "studies")
 BIN = 3  # kg CO2e per bar of the uncertainty chart
 
 
@@ -39,7 +43,9 @@ def write_site(study: Study, examples: list[Study], out: Path, runs: int = 10_00
     layers = stack(facts["results"])
 
     write_report(study, out, facts=facts)
-    write_tables(study, out)
+    write_table(study, out)
+    write_workbook(study, facts, out / FILE_NAME)
+    pack_program(out / PROGRAM)
     for example in examples:
         write_report(example, out / example.folder.resolve().name, runs)
 
@@ -57,6 +63,21 @@ def write_site(study: Study, examples: list[Study], out: Path, runs: int = 10_00
     path = out / "index.html"
     path.write_text(page, encoding="utf-8")
     return path
+
+
+def pack_program(path: Path) -> None:
+    """Zip the program and the studies, ready to unpack and start."""
+    root = Path(__file__).resolve().parents[2]
+    if not (root / "pyproject.toml").exists():
+        raise LcaError("build the website from the project folder, installed with pip install -e .")
+    with zipfile.ZipFile(path, "w", zipfile.ZIP_DEFLATED) as pack:
+        for name in PROGRAM_FILES:
+            start = root / name
+            for file in sorted(start.rglob("*")) if start.is_dir() else [start]:
+                # The supplier scores name real companies on unchecked figures, so they stay out.
+                skip = file.is_dir() or "__pycache__" in file.parts or file.name == "suppliers.csv"
+                if not skip:
+                    pack.write(file, Path("lca") / file.relative_to(root))
 
 
 def short(kg: float) -> str:

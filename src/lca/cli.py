@@ -7,7 +7,8 @@ from pathlib import Path
 from lca import __version__
 from lca.checks import check_study
 from lca.impacts import by_stage, calculate, summary, total
-from lca.report import write_report, write_tables
+from lca.report import gather, write_report, write_table
+from lca.screening import FILE_NAME, write_workbook
 from lca.site import write_site
 from lca.study import UNITS, LcaError, Study, load_study
 from lca.suppliers import score_suppliers
@@ -36,7 +37,7 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--version", action="version", version=f"lca {__version__}")
     commands = parser.add_subparsers(required=True, metavar="COMMAND")
 
-    run = commands.add_parser("run", help="check a study, calculate it and save the tables")
+    run = commands.add_parser("run", help="check a study, calculate it and save the results")
     run.add_argument("study", type=Path)
     run.add_argument("--out", type=Path, help="folder for the results (out/<study>)")
     run.set_defaults(command=run_study)
@@ -46,6 +47,12 @@ def build_parser() -> argparse.ArgumentParser:
     report.add_argument("--out", type=Path, help="folder for the results (out/<study>)")
     report.add_argument("--runs", type=positive, default=10_000, help="Monte Carlo runs")
     report.set_defaults(command=report_study)
+
+    excel = commands.add_parser("excel", help="write an Excel workbook that calculates by itself")
+    excel.add_argument("study", type=Path)
+    excel.add_argument("--out", type=Path, help="folder for the results (out/<study>)")
+    excel.add_argument("--runs", type=positive, default=10_000, help="Monte Carlo runs")
+    excel.set_defaults(command=excel_study)
 
     site = commands.add_parser("site", help="build the website for the laptop study")
     site.add_argument("study", type=Path)
@@ -103,14 +110,19 @@ def run_study(args) -> None:
         share = value / everything if everything else 0
         print(f"  {stage:<14} {value:>8.2f}  {share:>4.0%}")
     print()
-    for path in write_tables(study, args.out or default_out(study)):
-        print(f"Wrote {path}")
+    print(f"Wrote {write_table(study, args.out or default_out(study))}")
 
 
 def report_study(args) -> None:
     study = checked_study(args.study)
     out = args.out or default_out(study)
     print(f"Wrote {write_report(study, out, args.runs)}")
+
+
+def excel_study(args) -> None:
+    study = checked_study(args.study)
+    path = (args.out or default_out(study)) / FILE_NAME
+    print(f"Wrote {write_workbook(study, gather(study, args.runs), path)}")
 
 
 def build_site(args) -> None:

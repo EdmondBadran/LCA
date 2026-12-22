@@ -49,13 +49,15 @@ python -m venv .venv
 .venv\Scripts\activate          # macOS and Linux: source .venv/bin/activate
 pip install -e .
 
-lca run studies/laptop          # check, calculate, save results.csv and results.xlsx
+lca run studies/laptop          # check, calculate, save results.csv
+lca excel studies/laptop        # write the screening workbook, out/laptop/lca-screening.xlsx
 lca report studies/laptop       # write the full report to out/laptop/report.html
 ```
 
 | Command | What it does |
 |---|---|
-| `lca run STUDY` | Checks the data, prints the result and saves the tables |
+| `lca run STUDY` | Checks the data, prints the result and saves a CSV table |
+| `lca excel STUDY` | Writes an Excel workbook that calculates by itself |
 | `lca report STUDY` | Writes the report: goal, inventory, impacts, interpretation, change log |
 | `lca site STUDY` | Builds the animated website for the laptop study |
 | `lca import WORKBOOK --out DIR` | Turns the original Excel workbook into study folders |
@@ -66,6 +68,17 @@ To build the website and open it from `site/index.html`:
 ```
 lca site studies/laptop --examples studies/bottle studies/tire
 ```
+
+Without the command line: download the repository as a ZIP, unpack it and double-click `start.bat`
+(Windows) or run `sh start.sh` (macOS, Linux). The first start installs the three libraries it needs into
+the same folder.
+
+## Screen in Excel
+
+`lca-screening.xlsx` holds the whole study as formulas: goal and scope, inventory, factors, scenarios,
+uncertainty, corrections and sources. Blue values are inputs. Change one and the totals follow, or replace
+the parts to screen another product. Its 95% range is a quick estimate (116 to 166 kg for the laptop); the
+program's random runs give 117 to 167.
 
 ## Use it for another product
 

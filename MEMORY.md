@@ -78,6 +78,14 @@ background motion (it explains nothing).
 The opening is the result itself, not an illustration beside it. Charging and everything else are layers
 too, so the stack adds up to the total.
 
+## Excel for screening, the program for the full study
+
+The first Excel file was a flat export, and Edmond rejected it on 2026-12-21: it did not show everything
+and looked generated. The workbook now holds the live model, laid out plainly without coloured table
+styles, and is offered next to the program.
+**Rejected:** macros (blocked by many companies), a Windows .exe (unsigned, so it triggers warnings), and
+supplier scores in the workbook (see below).
+
 ## Supplier scores stay out of the public story
 
 They rate real companies on unverified figures. The command remains because the workbook had it.

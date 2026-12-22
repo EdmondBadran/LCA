@@ -18,7 +18,6 @@ def test_run_prints_the_total_and_writes_tables(tmp_path, capsys):
     assert sum(float(row["Climate (kg CO2e)"]) for row in rows) == pytest.approx(135.34, abs=0.005)
     display = next(row for row in rows if row["Part"] == "Display")
     assert display["Energy (MJ)"] == ""  # no data, so not zero
-    assert load_workbook(tmp_path / "results.xlsx").sheetnames == ["Results", "Scenarios"]
 
 
 def test_report(tmp_path):
@@ -47,7 +46,9 @@ def test_formulas_in_text_are_defused(write_study, tmp_path):
     )
     assert main(["run", str(folder), "--out", str(tmp_path)]) == 0
     assert "'=1+1" in (tmp_path / "results.csv").read_text(encoding="utf-8-sig")
-    assert load_workbook(tmp_path / "results.xlsx")["Results"]["C2"].value == "'=1+1"
+    assert main(["excel", str(folder), "--out", str(tmp_path), "--runs", "10"]) == 0
+    cell = load_workbook(tmp_path / "lca-screening.xlsx")["Inventory"]["C5"]
+    assert (cell.value, cell.data_type) == ("=1+1", "s")  # text, not a formula
 
 
 def test_errors_are_one_line(write_study, tmp_path, capsys):

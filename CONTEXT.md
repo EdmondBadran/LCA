@@ -20,7 +20,8 @@ src/lca/
   checks.py        errors and warnings
   workbook.py      Excel import
   suppliers.py     supplier scorecard
-  report.py        CSV, Excel and HTML report (templates/report.html.j2)
+  report.py        CSV and HTML report (templates/report.html.j2)
+  screening.py     the Excel workbook with formulas
   site.py          the website (templates/site.html.j2, site.css, site.js)
   cli.py           run, report, site, import, suppliers
 studies/laptop     the main study
@@ -49,6 +50,13 @@ tests/             one file per module, plus test_studies.py for the published n
 - **ISO sentence.** The report prints it only when the study has a goal, method, completeness check,
   consistency check and conclusions. The bottle and tire do not.
 - **Output** goes to `out/<study>` unless `--out` is given.
+- **Excel workbook.** `lca excel` and `lca site` write `lca-screening.xlsx`. Every result is a formula, and
+  the program's result is stored with it, so previews and protected view show numbers. The formulas avoid
+  functions newer than Excel 2007. On a computer with Excel, a test recalculates the file and compares.
+  The Corrections sheet and the figures from the random runs are fixed records.
+- **Program download.** `lca site` packs `lca-program.zip` from a fixed list of files, without
+  `suppliers.csv`. `start.bat` and `start.sh` install the program in its own folder and run a study;
+  dropping a study folder on `start.bat` runs that one.
 - **Website.** `lca site` writes `index.html`, the reports and the tables to `site/`. Python draws every
   chart finished; `site.js` only replays them and runs the scenario chooser. Without JavaScript or with
   reduced motion the page shows the finished charts. The opening drawing needs the laptop's part names,

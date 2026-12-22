@@ -1,13 +1,11 @@
-"""Write a study's results as tables (CSV and Excel) and as a readable report."""
+"""Write a study's results as a table (CSV) and as a readable report."""
 
 import csv
 import datetime
 from pathlib import Path
 
 from jinja2 import Environment, PackageLoader
-from openpyxl import Workbook
 from openpyxl.cell.cell import ILLEGAL_CHARACTERS_RE
-from openpyxl.styles import Font
 
 from lca.changelog import by_step, explain_changes
 from lca.checks import check_study
@@ -34,7 +32,7 @@ def result_rows(study: Study) -> list[tuple]:
     ]
 
 
-def write_tables(study: Study, out: Path) -> list[Path]:
+def write_table(study: Study, out: Path) -> Path:
     out.mkdir(parents=True, exist_ok=True)
     rows = result_rows(study)
 
@@ -44,30 +42,7 @@ def write_tables(study: Study, out: Path) -> list[Path]:
         writer.writerow(COLUMNS)
         writer.writerows([[safe_text(value) for value in row] for row in rows])
 
-    book = Workbook()
-    sheet = book.active
-    sheet.title = "Results"
-    sheet.append(COLUMNS)
-    for row in rows:
-        sheet.append([safe_text(value) for value in row])
-    for cell in sheet[1]:
-        cell.font = Font(bold=True)
-    for column in "BCD":
-        sheet.column_dimensions[column].width = 34
-    sheet.freeze_panes = "A2"
-
-    scenarios = book.create_sheet("Scenarios")
-    scenarios.append(["Scenario", *(f"{name.title()} ({unit})" for name, unit in UNITS.items())])
-    names = {"baseline": "Baseline"} | {row["id"]: row["name"] for row in study.scenarios}
-    for key, version in all_versions(study).items():
-        scenarios.append([safe_text(names[key]), *summary(calculate(version)).values()])
-    scenarios.column_dimensions["A"].width = 34
-    for cell in scenarios[1]:
-        cell.font = Font(bold=True)
-
-    xlsx_path = out / "results.xlsx"
-    book.save(xlsx_path)
-    return [csv_path, xlsx_path]
+    return csv_path
 
 
 def safe_text(value):

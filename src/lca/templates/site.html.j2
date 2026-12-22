@@ -37,7 +37,7 @@
     <h1>The spreadsheet said {{ original_total|short }}&nbsp;kg. The laptop says&nbsp;{{ baseline|short }}.</h1>
     <p class="lead">I'm {{ study.info.owner }}. I took an Excel estimate of a 13-inch laptop's climate footprint, found what was wrong with it, and turned it into a full life-cycle assessment that runs as a Python program.</p>
     <p class="answer"><strong><span id="count">{{ baseline|short }}</span> kg CO2e</strong><br>for {{ study.info.functional_unit[0]|lower }}{{ study.info.functional_unit[1:] }}. In 95% of {{ "{:,}".format(runs) }} test runs, the answer lies between {{ spread.low|short }} and {{ spread.high|short }}.</p>
-    <p><a class="button" href="report.html">Read the full report</a> <a href="https://github.com/EdmondBadran/LCA">See the code</a></p>
+    <p><a class="button" href="report.html">Read the full report</a> <a href="#files">Downloads</a> &nbsp; <a href="https://github.com/EdmondBadran/LCA">See the code</a></p>
   </div>
   <figure>
     {% set scale = 2.2 %}{% set gap = 34 %}
@@ -178,11 +178,17 @@
 
 <section id="files">
   <h2>Take a closer look</h2>
+  <h3>Excel workbook, for screening</h3>
+  <p>The whole study as formulas. Change a quantity, a factor or the years of use, and the totals, scenarios and range follow. Replace the parts to screen your own product.</p>
+  <p><a class="button" href="lca-screening.xlsx" download>Download the workbook</a></p>
+  <h3>The program, for a full study</h3>
+  <p>It also checks the data, runs the {{ "{:,}".format(runs) }} random tests and writes the report. Unzip it and double-click start.bat on Windows, or run start.sh on a Mac or Linux. It needs Python 3.10 or newer, and internet access the first time.</p>
+  <p><a class="button" href="lca-program.zip" download>Download the program</a></p>
+  <h3>To read</h3>
   <ul class="files">
     <li><a href="report.html">Full study report</a></li>
-    <li><a href="results.xlsx" download>Results as an Excel file</a></li>
     <li><a href="results.csv" download>Results as a CSV file</a></li>
-    <li><a href="https://github.com/EdmondBadran/LCA">Program and data on GitHub</a></li>
+    <li><a href="https://github.com/EdmondBadran/LCA">Code and data on GitHub</a></li>
     {% for example, folder in examples %}
     <li><a href="{{ folder }}/report.html">Smaller example: {{ example.name }}</a></li>
     {% endfor %}
