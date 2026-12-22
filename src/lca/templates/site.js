@@ -46,6 +46,41 @@ function openLaptop(t) {
   document.getElementById("count").textContent = Math.round(data.total * open);
 }
 
+// Afterwards the stack can be explored: by pointing, by tapping, or with the arrow keys.
+const note = document.getElementById("layer-note");
+const usualNote = note.textContent;
+function pickLayer(chosen) {
+  drawing.classList.toggle("busy", chosen !== null);
+  layers.forEach(({ group }, index) => {
+    group.classList.toggle("picked", index === chosen);
+    group.classList.toggle("above", chosen !== null && index < chosen);
+  });
+  note.textContent = chosen === null ? usualNote : layers[chosen].group.dataset.note;
+}
+drawing.classList.add("explored");
+drawing.setAttribute("role", "group");
+layers.forEach(({ group }, index) => {
+  group.setAttribute("role", "img");
+  group.setAttribute("aria-label", group.dataset.note);
+  group.setAttribute("tabindex", index === 0 ? 0 : -1);
+  group.addEventListener("pointerenter", () => pickLayer(index));
+  group.addEventListener("click", () => pickLayer(index));
+  group.addEventListener("focus", () => pickLayer(index));
+  group.addEventListener("blur", () => pickLayer(null));
+  group.addEventListener("keydown", (event) => {
+    const next = layers[index + { ArrowDown: 1, ArrowUp: -1 }[event.key]];
+    if (event.key === "Escape") group.blur();
+    if (!next) return;
+    event.preventDefault();
+    group.setAttribute("tabindex", -1);
+    next.group.setAttribute("tabindex", 0);
+    next.group.focus();
+  });
+});
+drawing.addEventListener("pointerleave", (event) => {
+  if (event.pointerType === "mouse") pickLayer(null);
+});
+
 // Change log: one correction after another, each starting where the last one ended.
 const falls = find("#changes .fall").map((row) => {
   const bar = row.querySelector(".track i");
@@ -111,10 +146,24 @@ function countRuns() {
 const base = data.cases[0];
 const widest = Math.max(...data.cases.flatMap((option) => option.stages.map(([, kg]) => kg)));
 const bars = find(".outcome .bar");
+const pick = document.querySelector(".pick");
+let caseTotal = base.climate; // what the reader sees now, so that a quick second choice starts there
+function movePick() {
+  const label = document.querySelector("input[name=case]:checked").parentElement;
+  pick.style.height = `${label.offsetHeight}px`;
+  pick.style.transform = `translateY(${label.offsetTop}px)`;
+}
 function choose(index) {
   const option = data.cases[index];
   const change = option.climate - base.climate;
-  document.getElementById("case-total").textContent = kilos(option.climate);
+  const from = caseTotal;
+  const count = (t) => {
+    caseTotal = from + (option.climate - from) * ease(t);
+    document.getElementById("case-total").textContent = kilos(caseTotal);
+  };
+  if (still.matches) count(1);
+  else animate("case", 0.5, count);
+  movePick();
   document.getElementById("case-change").textContent =
     index === 0 ? "" : `${kilos(Math.abs(change))} kg ${change < 0 ? "less" : "more"}`;
   document.getElementById("case-text").textContent = option.description;
@@ -128,8 +177,40 @@ function choose(index) {
 find("input[name=case]").forEach((input) =>
   input.addEventListener("change", () => choose(Number(input.value))),
 );
-choose(Number(document.querySelector("input[name=case]:checked").value));
 document.querySelector(".chooser").hidden = false;
+choose(Number(document.querySelector("input[name=case]:checked").value));
+addEventListener("resize", movePick);
+find("input[name=case]").forEach((input) => input.addEventListener("change", () => {
+  const option = data.cases[Number(input.value)]; // read out once, not for every step of the count
+  document.getElementById("case-spoken").textContent = `${option.name}: ${kilos(option.climate)} kg CO2e`;
+}));
+
+// Contents: a marker slides to the section being read.
+const contents = document.querySelector(".contents div");
+const marker = document.querySelector(".marker");
+const chapters = find("a", contents).map((link) => ({ link, section: document.querySelector(link.hash) }));
+let current;
+function markChapter(force) {
+  const line = innerHeight * 0.4;
+  const atEnd = scrollY + innerHeight >= document.documentElement.scrollHeight - 4;
+  const passed = chapters.filter(({ section }) => section.getBoundingClientRect().top < line);
+  const now = atEnd ? chapters.at(-1) : passed.at(-1);
+  if (now === current && force !== true) return;
+  current = now;
+  chapters.forEach(({ link }) => link.removeAttribute("aria-current"));
+  marker.hidden = !now;
+  if (!now) {
+    contents.scrollTo({ left: 0 });
+    return;
+  }
+  const { link } = now;
+  link.setAttribute("aria-current", "true");
+  marker.style.transform = `translateX(${link.offsetLeft}px) scaleX(${link.offsetWidth / 100})`;
+  contents.scrollTo({ left: link.offsetLeft - 40, behavior: still.matches ? "auto" : "smooth" });
+}
+addEventListener("scroll", markChapter, { passive: true });
+addEventListener("resize", () => markChapter(true));
+markChapter(true);
 
 const plays = {
   laptop: () => animate("laptop", 2.6, openLaptop),

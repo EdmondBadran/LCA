@@ -115,3 +115,9 @@ The new study has its own conclusions, and a test checks that they match the num
 ## MIT licence, workbook as test file, ERRORS.md and CLAUDE.md kept out of git
 
 Decided 2026-12-12. The workbook's hidden personal metadata was replaced with generic values.
+
+## Motion answers the reader, and nothing slides in on scroll
+
+Decided 2026-12-21. Movement is short and shows what changed: a marker, a highlight, a count. Rejected:
+an animation library, section fade-ins, menus that hide on scroll and buttons that follow the pointer.
+They add weight or hide things without helping anyone read the study.

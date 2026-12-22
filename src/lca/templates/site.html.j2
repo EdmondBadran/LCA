@@ -30,6 +30,17 @@
 </head>
 <body>
 <a class="skip" href="#main">Skip to the story</a>
+<nav class="contents" aria-label="On this page">
+  <div>
+    <a href="#changes">Corrections</a>
+    <a href="#flow">Where it happens</a>
+    <a href="#whatif">What if</a>
+    <a href="#sure">Certainty</a>
+    <a href="#method">Method</a>
+    <a href="#files">Files</a>
+    <i class="marker" hidden></i>
+  </div>
+</nav>
 <main id="main">
 
 <header class="opening">
@@ -37,7 +48,7 @@
     <h1>The spreadsheet said {{ original_total|short }}&nbsp;kg. The laptop says&nbsp;{{ baseline|short }}.</h1>
     <p class="lead">I'm {{ study.info.owner }}. I took an Excel estimate of a 13-inch laptop's climate footprint, found what was wrong with it, and turned it into a full life-cycle assessment that runs as a Python program.</p>
     <p class="answer"><strong><span id="count">{{ baseline|short }}</span> kg CO2e</strong><br>for {{ study.info.functional_unit[0]|lower }}{{ study.info.functional_unit[1:] }}. In 95% of {{ "{:,}".format(runs) }} test runs, the answer lies between {{ spread.low|short }} and {{ spread.high|short }}.</p>
-    <p><a class="button" href="report.html">Read the full report</a> <a class="button" href="download.html">Assess your own product</a> <a href="https://github.com/EdmondBadran/LCA">See the code</a></p>
+    <p class="actions"><a class="button" href="report.html">Read the full report</a> <a class="button" href="download.html">Assess your own product</a> <a href="https://github.com/EdmondBadran/LCA">See the code</a></p>
   </div>
   <figure>
     {% set scale = 2.2 %}{% set gap = 34 %}
@@ -47,7 +58,7 @@
     <svg id="laptop" viewBox="0 0 550 {{ (place.y - gap + 128)|round|int }}" data-gap="{{ gap }}" role="img" aria-label="The laptop as a stack of layers, each as thick as its climate impact: {% for layer in layers %}{{ layer.name }} {{ layer.kg|short }} kg{{ ", " if not loop.last }}{% endfor %}.">
       {% for layer in layers|reverse %}
       {% set t = layer.kg * scale %}{% set y = tops[loop.revindex0] %}
-      <g class="layer" data-y="{{ "%.1f"|format(y) }}" data-t="{{ "%.1f"|format(t) }}" transform="translate(123 {{ "%.1f"|format(y) }})">
+      <g class="layer" data-y="{{ "%.1f"|format(y) }}" data-t="{{ "%.1f"|format(t) }}" data-note="{{ layer.name }}: {{ layer.kg|short }} kg CO2e, {{ "%.0f"|format(100 * layer.kg / baseline) }}% of the footprint." transform="translate(123 {{ "%.1f"|format(y) }})">
         <polygon class="side left" points="-119,50.4 51,122.4 51,{{ "%.1f"|format(122.4 + t) }} -119,{{ "%.1f"|format(50.4 + t) }}"/>
         <polygon class="side right" points="51,122.4 170,72 170,{{ "%.1f"|format(72 + t) }} 51,{{ "%.1f"|format(122.4 + t) }}"/>
         <g class="top" transform="matrix(1.7 .72 -1.7 .72 0 0)"><rect width="100" height="70" class="plate"/>{{ picture(layer.picture) }}</g>
@@ -55,7 +66,7 @@
       </g>
       {% endfor %}
     </svg>
-    <figcaption>Each layer is as thick as its footprint, in kg CO2e. <button type="button" data-replay="laptop" hidden>Take it apart again</button></figcaption>
+    <figcaption><span id="layer-note" aria-live="polite">Each layer is as thick as its footprint, in kg CO2e.</span> <button type="button" data-replay="laptop" hidden>Take it apart again</button></figcaption>
   </figure>
 </header>
 
@@ -110,12 +121,16 @@
   <div class="chooser" hidden>
     <fieldset>
       <legend>Change one thing</legend>
+      <div class="picks">
       {% for case in cases %}
       <label><input type="radio" name="case" value="{{ loop.index0 }}"{{ " checked" if loop.first }}> <span>{{ case.name }}</span></label>
       {% endfor %}
+      <i class="pick"></i>
+      </div>
     </fieldset>
     <div class="outcome">
-      <p class="answer" aria-live="polite"><strong><span id="case-total">{{ baseline|short }}</span> kg CO2e</strong> <span id="case-change"></span><br><span id="case-text">{{ cases[0].description }}</span></p>
+      <p class="unseen" id="case-spoken" aria-live="polite"></p>
+      <p class="answer"><strong><span id="case-total">{{ baseline|short }}</span> kg CO2e</strong> <span id="case-change"></span><br><span id="case-text">{{ cases[0].description }}</span></p>
       <div class="bars">
         {% for stage, kg in cases[0].stages %}
         <div class="bar"><span>{{ stage }}</span><span class="track" aria-hidden="true"><i></i><b></b></span><span class="value"></span></div>

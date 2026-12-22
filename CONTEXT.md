@@ -74,6 +74,10 @@ tests/             one file per module, plus test_studies.py for the published n
 - **Program download.** `lca site` packs `lca-program.zip` from a fixed list, without the studies.
   `docs/PROGRAM.md` becomes its README. `start.bat` and `start.sh` install it in its own folder and run
   the code of that folder, so a newer version can be unzipped over an older one.
+- **Moving around the pages.** The website has a bar of section links that marks the section being read.
+  The layers of the opening drawing answer to the pointer, a tap and the arrow keys. In the program, a
+  removed part, scenario or check can be put back with Undo, the browser's Back button returns to the
+  previous phase, and the plate of the part being edited lights up.
 - **Website.** `lca site` writes `index.html`, the reports and the tables to `site/`. Python draws every
   chart finished; `site.js` only replays them and runs the scenario chooser. Without JavaScript or with
   reduced motion the page shows the finished charts. The opening drawing needs the laptop's part names,

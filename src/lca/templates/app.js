@@ -51,11 +51,29 @@ function readNumber(typed) {
 }
 
 let messageTimer;
-function say(text) {
-  byId("message").textContent = text;
-  byId("message").hidden = false;
+function say(text, undo = null) {
+  const box = byId("message");
+  const hide = () => (box.hidden = true);
+  box.replaceChildren(text, ...(undo ? [button("Undo", () => { hide(); undo(); })] : []));
+  box.hidden = false;
   clearTimeout(messageTimer);
-  messageTimer = setTimeout(() => (byId("message").hidden = true), 6000);
+  messageTimer = setTimeout(hide, 7000);
+  box.onpointerenter = box.onfocusin = () => clearTimeout(messageTimer); // time to read, or to press Undo
+  box.onpointerleave = box.onfocusout = () => { clearTimeout(messageTimer); messageTimer = setTimeout(hide, 3000); };
+}
+// Take a row out of a list, and offer to put it back where it was.
+function remove(list, row, name) {
+  const [place, study] = [list.indexOf(row), form];
+  list.splice(place, 1);
+  changed();
+  show();
+  byId("work").focus({ preventScroll: true });
+  say(`Removed ${name}.`, () => {
+    if (form !== study) return; // another study was opened in the meantime
+    list.splice(place, 0, row);
+    changed();
+    show();
+  });
 }
 
 async function ask(path, body) {
@@ -122,6 +140,13 @@ function finishChoice(id) {
   picked(id);
 }
 byId("search").addEventListener("input", listChoices);
+byId("picker").addEventListener("keydown", (event) => {
+  const step = { ArrowDown: 1, ArrowUp: -1 }[event.key];
+  if (!step) return;
+  const stops = [byId("search"), ...byId("choices").querySelectorAll(".option")];
+  event.preventDefault();
+  stops[Math.min(Math.max(stops.indexOf(document.activeElement) + step, 0), stops.length - 1)].focus();
+});
 byId("search").addEventListener("keydown", (event) => {
   const first = byId("choices").querySelector(".option");
   if (event.key === "Enter" && first) { event.preventDefault(); first.click(); }
@@ -292,15 +317,12 @@ function freightHelp(line, quantity) {
     hint);
 }
 function removePart(line) {
-  const place = form.lines.indexOf(line);
   const touched = form.scenarios.filter((option) => option.lines.some((change) => change.line === line.line_id));
   if (touched.length) {
     say(`"${line.part}" is used in the scenario "${touched[0].name}". Remove it there first.`);
     return;
   }
-  form.lines.splice(place, 1);
-  changed();
-  show();
+  remove(form.lines, line, line.part || "the part");
 }
 
 // Phase 3 -----------------------------------------------------------------------------------------
@@ -402,14 +424,14 @@ function scenarioCard(option, index) {
     make("div", {}, make("label", { textContent: "New material or service" }),
       make("button", { type: "button", className: "choose", textContent: library[change.factor]?.name ?? "Keep the same", onclick: () => chooseFactor((id) => { change.factor = id; forget(change)(); changed(); show(); }) })),
     field("New quantity", change, "quantity", { numeric: true, placeholder: "same", then: forget(change) }),
-    button("Remove", () => { option.lines.splice(option.lines.indexOf(change), 1); changed(); show(); }));
+    button("Remove", () => remove(option.lines, change, "the change")));
   return make("section", { className: "scenario", "data-scenario": index },
     make("div", { className: "two" }, field("Scenario", option, "name"), field("Years one product lasts", option, "life_years", { numeric: true, placeholder: `same (${form.life_years})` })),
     ...option.lines.map(changeRow),
     make("p", { className: "problem" }),
     make("p", { className: "actions", style: "margin-top:.9rem" },
       free ? button("Change another part", () => { option.lines.push({ line: free[0], factor: "", quantity: "" }); changed(); show(); }) : null,
-      button("Remove the scenario", () => { form.scenarios.splice(index, 1); changed(); show(); })));
+      button("Remove the scenario", () => remove(form.scenarios, option, option.name || "the scenario"))));
 }
 function checkRows(key, choices) {
   return [
@@ -417,7 +439,7 @@ function checkRows(key, choices) {
       field("What", row, "item"),
       picklist("Status", [...new Set([...choices, row.status])].filter(Boolean).map((text) => [text, text]), row.status, (status) => { row.status = status; changed(); }),
       field("Comment", row, "comment"),
-      button("Remove", () => { form[key].splice(form[key].indexOf(row), 1); changed(); show(); }))),
+      button("Remove", () => remove(form[key], row, row.item || "the point")))),
     make("p", { className: "add" }, button("Add a point", () => { form[key].push({ item: "", status: choices[key === "completeness" ? 2 : 0], comment: "" }); changed(); show(); })),
   ];
 }
@@ -525,6 +547,16 @@ function showStage(stage) {
   document.querySelector(`[data-stage="${stage}"]`)?.scrollIntoView({ block: "center", behavior: still.matches ? "auto" : "smooth" });
 }
 
+// The plate of the part being edited lights up, so the two halves of the screen belong together.
+function light(event) {
+  const id = Number(event.target.closest?.("[data-line]")?.dataset.line);
+  const stage = form.lines.find((line) => line.line_id === id)?.stage;
+  layers.forEach((layer) => layer.group.classList.toggle("lit", layer.stage === stage));
+}
+byId("work").addEventListener("focusin", light);
+byId("work").addEventListener("pointerover", light);
+byId("work").addEventListener("pointerleave", light);
+
 // Results and screens -----------------------------------------------------------------------------
 
 let timer;
@@ -608,9 +640,12 @@ function show() {
   });
   if (result) fill();
 }
-function go(number) {
-  step = number;
+function go(number, back = false) {
   const work = byId("work");
+  work.style.setProperty("--from", number < step ? "-18px" : "18px");
+  // The browser's Back button then leads to the previous phase, not out of the program.
+  if (!back && number !== step) history.pushState({ step: number }, "");
+  step = number;
   work.classList.remove("enter");
   show();
   work.getBoundingClientRect();
@@ -619,6 +654,8 @@ function go(number) {
   work.focus({ preventScroll: true });
 }
 document.querySelectorAll(".steps button").forEach((tab) => tab.addEventListener("click", () => go(Number(tab.dataset.step))));
+history.replaceState({ step: 1 }, "");
+addEventListener("popstate", (event) => go(event.state?.step ?? 1, true));
 byId("work").addEventListener("animationend", () => byId("work").classList.remove("enter"));
 byId("name").addEventListener("input", (event) => { form.name = event.target.value; changed(); });
 
@@ -633,7 +670,9 @@ async function save() {
     byId("name").focus();
     return;
   }
+  if (byId("save").disabled) return;
   const sent = JSON.stringify(form);
+  byId("save").disabled = true;
   try {
     const answer = await (await ask("/save", { form, folder })).json();
     folder = answer.folder;
@@ -641,7 +680,10 @@ async function save() {
     unsaved = sent !== JSON.stringify(form);
     tellSaved(unsaved ? undefined : "Saved");
     byId("saved").title = answer.path;
+    byId("save").classList.add("done");
+    setTimeout(() => byId("save").classList.remove("done"), 1600);
   } catch (error) { say(error.message); }
+  byId("save").disabled = false;
 }
 async function mayLeave() {
   if (!unsaved) return true;
@@ -688,6 +730,10 @@ addEventListener("keydown", (event) => {
 });
 addEventListener("beforeunload", (event) => { if (unsaved) event.preventDefault(); });
 document.querySelectorAll("[data-close]").forEach((close) => close.addEventListener("click", () => close.closest("dialog").close()));
+
+["picker", "opener"].forEach((id) => byId(id).addEventListener("click", (event) => {
+  if (event.target === byId(id)) byId(id).close(); // a click beside the window
+}));
 
 async function fetchFile(id, path, use) {
   const text = byId(id).textContent;

@@ -108,3 +108,11 @@ def test_other_products_are_refused_politely(tmp_path, capsys):
 def test_the_drawing_needs_the_laptop_parts(small_study):
     with pytest.raises(LcaError, match="needs the part 'Display'"):
         stack(calculate(small_study))
+
+
+def test_the_navigation_leads_somewhere(page):
+    text = page.read_text(encoding="utf-8")
+    bar = re.search(r'<nav class="contents".*?</nav>', text, re.DOTALL)[0]
+    targets = re.findall(r'href="#(\w+)"', bar)
+    assert len(targets) >= 5
+    assert all(f'<section id="{name}"' in text for name in targets)
