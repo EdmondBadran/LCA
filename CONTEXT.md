@@ -95,6 +95,5 @@ Laptop 135.34 kg CO2e (95% range 117 to 167), bottle 0.166, tire 30.13, kettle e
 
 ## Not done
 
-Energy and water corrections are not itemised in the change log. The plain-English walkthrough. No independent
-critical review. The program has not run on macOS or Linux. Energy and water
+Energy and water corrections are not itemised in the change log. No independent critical review. The program has not run on macOS or Linux. Energy and water
 cannot be entered in it. Nobody has checked the study against the text of the ISO standards themselves.

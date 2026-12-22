@@ -51,18 +51,26 @@ function readNumber(typed) {
 }
 
 let messageTimer;
-function say(text, undo = null) {
-  const box = byId("message");
-  const hide = () => (box.hidden = true);
-  box.replaceChildren(text, ...(undo ? [button("Undo", () => { hide(); undo(); })] : []));
-  box.hidden = false;
+const hideMessage = () => (byId("message").hidden = true);
+function hideMessageIn(seconds) {
   clearTimeout(messageTimer);
-  messageTimer = setTimeout(hide, 7000);
-  box.onpointerenter = box.onfocusin = () => clearTimeout(messageTimer); // time to read, or to press Undo
-  box.onpointerleave = box.onfocusout = () => { clearTimeout(messageTimer); messageTimer = setTimeout(hide, 3000); };
+  messageTimer = setTimeout(hideMessage, seconds * 1000);
 }
+function say(text, undo = null) {
+  const back = undo && button("Undo", () => { hideMessage(); undo(); });
+  byId("message").replaceChildren(text, ...(back ? [" ", back] : []));
+  byId("message").hidden = false;
+  hideMessageIn(7);
+}
+// Pointing at the message or reaching it with the keyboard gives time to read it and to press Undo.
+for (const event of ["pointerenter", "focusin"]) byId("message").addEventListener(event, () => clearTimeout(messageTimer));
+for (const event of ["pointerleave", "focusout"]) byId("message").addEventListener(event, () => hideMessageIn(3));
 // Take a row out of a list, and offer to put it back where it was.
+let lastId = 0; // the highest part number ever used, so that a removed part can safely come back
+const highestId = () => Math.max(lastId, ...form.lines.map((line) => Number(line.line_id) || 0));
 function remove(list, row, name) {
+  const byKeyboard = document.activeElement?.matches(":focus-visible");
+  lastId = highestId();
   const [place, study] = [list.indexOf(row), form];
   list.splice(place, 1);
   changed();
@@ -73,7 +81,9 @@ function remove(list, row, name) {
     list.splice(place, 0, row);
     changed();
     show();
+    byId("work").focus({ preventScroll: true });
   });
+  if (byKeyboard) byId("message").querySelector("button").focus(); // the message stays while it has focus
 }
 
 async function ask(path, body) {
@@ -247,8 +257,9 @@ function showInventory() {
 function addPart() {
   chooseFactor((id) => {
     const factor = library[id];
+    lastId = highestId() + 1;
     const line = {
-      line_id: Math.max(0, ...form.lines.map((other) => Number(other.line_id) || 0)) + 1,
+      line_id: lastId,
       stage: usualStage[factor.group] ?? "Raw Material", part: factor.name, factor_id: id,
       quantity: "", low: "", high: "", per: "unit", source: "", note: "",
     };
@@ -549,7 +560,8 @@ function showStage(stage) {
 
 // The plate of the part being edited lights up, so the two halves of the screen belong together.
 function light(event) {
-  const id = Number(event.target.closest?.("[data-line]")?.dataset.line);
+  const editing = document.activeElement?.closest("[data-line]");
+  const id = Number((event.target.closest?.("[data-line]") ?? editing)?.dataset.line);
   const stage = form.lines.find((line) => line.line_id === id)?.stage;
   layers.forEach((layer) => layer.group.classList.toggle("lit", layer.stage === stage));
 }
@@ -655,7 +667,10 @@ function go(number, back = false) {
 }
 document.querySelectorAll(".steps button").forEach((tab) => tab.addEventListener("click", () => go(Number(tab.dataset.step))));
 history.replaceState({ step: 1 }, "");
-addEventListener("popstate", (event) => go(event.state?.step ?? 1, true));
+addEventListener("popstate", (event) => {
+  document.querySelectorAll("dialog[open]").forEach((box) => box.close());
+  go(event.state?.step ?? 1, true);
+});
 byId("work").addEventListener("animationend", () => byId("work").classList.remove("enter"));
 byId("name").addEventListener("input", (event) => { form.name = event.target.value; changed(); });
 

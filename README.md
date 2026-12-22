@@ -25,7 +25,7 @@ has reviewed it, and it makes no claim to meet every requirement of the standard
 | Other factors replaced with published ones | +7.07 |
 | **This study** | **135.34** |
 
-The report calculates this table from the two sets of data, and stops with an error if a change is not
+The steps add up apart from rounding. The report calculates this table from the two sets of data, and stops with an error if a change is not
 explained.
 
 ## What the study found

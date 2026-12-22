@@ -43,9 +43,11 @@ completeness:
   - {item: Materials and main components, status: Included, comment: "All ten lines of the workbook are kept, with corrected values."}
   - {item: "Display, charger, keyboard and small modules", status: Added, comment: Missing from the workbook.}
   - {item: Moving parts to the assembly plant, status: Left out, comment: "About 0.4 kg CO2e in the Framework Laptop study."}
+  - {item: Rolling or extruding the aluminium, status: Left out, comment: "The factor for primary aluminium stops when the metal is cast. No figure for the forming step was found."}
   - {item: Machining the aluminium enclosure, status: Left out, comment: "No public data found, and metal lost in milling is not counted. Each extra 0.1 kg of primary aluminium would add about 1.5 kg CO2e."}
   - {item: "Small electronic parts, connectors, fan, heat sink and soldering", status: Left out, comment: "The circuit boards are counted bare. This is probably the largest gap; the Framework study counts these parts inside its mainboard, memory and storage results."}
   - {item: "Keycaps", status: Possible overlap, comment: "The workbook lists keycaps and mounts together, and the added keyboard module has its own keys. The whole line is 0.7 kg CO2e."}
+  - {item: "Cover glass", status: Possible overlap, comment: "The workbook lists the cover glass separately, and the added display module may already contain one. The whole line is 0.4 kg CO2e."}
   - {item: Repairs in the first four years, status: Left out, comment: Assumed to be none.}
   - {item: Use, status: Added, comment: Missing from the workbook although its boundary said cradle-to-grave.}
   - {item: End-of-life, status: Added, comment: Missing from the workbook.}
@@ -53,7 +55,7 @@ completeness:
 consistency:
   - {item: Time, status: Mostly consistent, comment: "Factors date from 2017 to 2026. The battery study (published 2019, with data from 2017 and 2018) is the oldest."}
   - {item: Place, status: Partly consistent, comment: "Assembly uses the Chinese grid and use the German grid. UK factors stand in for Chinese plastic, glass, cardboard and recycled aluminium, and for global freight."}
-  - {item: Boundaries of the factors, status: Partly consistent, comment: "Chips include packaging estimated at 30 percent or more; upstream wafer materials are not fully covered."}
+  - {item: Boundaries of the factors, status: Partly consistent, comment: "Chips include packaging estimated at 30 percent or more; upstream wafer materials are not fully covered. Primary aluminium is counted up to casting, without rolling or extruding, while plastic includes forming."}
   - {item: Recycling rule, status: Consistent, comment: Cut-off is used throughout.}
 
 conclusions:

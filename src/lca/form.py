@@ -84,7 +84,11 @@ def read_form(form: dict) -> tuple[Study, list[dict]]:
         try:
             if text(row, "factor_id") in broken:
                 raise LcaError(broken[text(row, "factor_id")])
-            study.lines.append(complete_line(row, study))
+            line = complete_line(row, study)
+            if any(line.id == other.id for other in study.lines):
+                raise LcaError(f"{line.part} has the same number as another part. "
+                               "Remove it and add it again")
+            study.lines.append(line)
         except LcaError as error:
             problems.append({"line": row.get("line_id"), "text": str(error)})
     taken = {text(row, "id") for row in rows(form, "scenarios")} | {"baseline"}

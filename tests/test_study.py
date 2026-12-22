@@ -83,3 +83,9 @@ def test_missing_folder(tmp_path):
 def test_years_in_quotes_still_count(write_study):
     study = load_study(write_study(study_yaml='name: Lamp\nservice_years: "4"\nlife_years: "8"\n'))
     assert (study.service_years, study.life_years) == (4, 8)
+
+
+def test_a_published_result_must_be_a_number(write_study):
+    folder = write_study(benchmarks_csv="name,climate\nOther lamp,161 kg\n")
+    with pytest.raises(LcaError, match="climate of Other lamp must be a number, got '161 kg'"):
+        load_study(folder)

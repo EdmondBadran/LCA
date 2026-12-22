@@ -634,7 +634,7 @@ def uncertainty_page(book: Workbook, model: Model) -> Page:
             page.entry(f"{column}{row}", value, "0.0000##")
     page.put("L13", "Even for perfect data")
     page.entry("M13", BASIC_VARIANCE, "0.0000##")
-    page.put("L14", "Source: Weidema (2011), ecoinvent data quality guideline", color=SOFT, size=9)
+    page.put("L14", "Source: Weidema (2011), slides on uncertainty reduction in LCA models", color=SOFT, size=9)
 
     page.section("L17", "Quick 95% range for the total, kg CO2e", 6)
     span = f"{model.top}:{{0}}{model.last}"

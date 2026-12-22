@@ -126,8 +126,15 @@ def load_study(folder: Path) -> Study:
             row["source_id"]: row
             for row in optional_rows(folder / "sources.csv", ("source_id", "kind", "citation"))
         },
-        benchmarks=optional_rows(folder / "benchmarks.csv", ("name", "climate")),
+        benchmarks=read_benchmarks(folder / "benchmarks.csv"),
     )
+
+
+def read_benchmarks(path: Path) -> list[dict]:
+    rows = optional_rows(path, ("name", "climate"))
+    for row in rows:
+        number(row["climate"], f"{path}: climate of {row['name'] or 'a row without a name'}")
+    return rows
 
 
 def check_info(info: dict) -> None:

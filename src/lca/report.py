@@ -74,7 +74,8 @@ def gather(study: Study, runs: int = 10_000) -> dict:
     original = load_original(study)
     changes = explain_changes(original, study) if original else []
     # Only a study that has all four phases may say it follows the ISO structure.
-    iso_parts = ("goal", "method", "completeness", "consistency", "conclusions")
+    iso_parts = ("goal", "functional_unit", "boundary", "method", "completeness", "consistency",
+                 "conclusions")
     return {
         "study": study,
         "results": results,

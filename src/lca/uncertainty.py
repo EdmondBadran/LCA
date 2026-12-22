@@ -12,7 +12,8 @@ from dataclasses import dataclass, replace
 from lca.impacts import calculate, times_needed, total
 from lca.study import Factor, Study
 
-# Extra variance for scores 1 to 5, from B. Weidema (2011), ecoinvent data quality guideline:
+# Extra variance for scores 1 to 5, as listed in the slides of B. Weidema (2011), "Uncertainty
+# reduction in consequential LCA models":
 # https://forum.ecoinvent.org/files/20111004_weidema_uncertainty_reduction_in_consequential_lca_models.pdf
 QUALITY_VARIANCE = {
     "reliability": (0.0, 0.0006, 0.002, 0.008, 0.04),

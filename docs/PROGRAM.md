@@ -37,5 +37,8 @@ print. The same studies also work from the command line, for example:
 
     .venv\Scripts\python -m lca report my-studies\my-product
 
+After unzipping a newer version over this one, run `.venv\Scripts\python -m pip install .` once before
+using the command line. The start files do not need it.
+
 Factors come from the UK government (Open Government Licence v3.0), Ember (CC BY 4.0) and the other
 publications listed in `src/lca/library/sources.csv`. The program itself is under the MIT licence.

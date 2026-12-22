@@ -1,5 +1,6 @@
 import json
 import re
+from dataclasses import replace
 from itertools import pairwise
 
 import pytest
@@ -116,3 +117,9 @@ def test_the_navigation_leads_somewhere(page):
     targets = re.findall(r'href="#(\w+)"', bar)
     assert len(targets) >= 5
     assert all(f'<section id="{name}"' in text for name in targets)
+
+
+def test_no_iso_sentence_without_a_functional_unit(laptop):
+    assert gather(laptop, runs=10)["follows_iso"]
+    unstated = replace(laptop, info={**laptop.info, "functional_unit": ""})
+    assert not gather(unstated, runs=10)["follows_iso"]

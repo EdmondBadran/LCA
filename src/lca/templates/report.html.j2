@@ -62,8 +62,8 @@ a { color: inherit; }
 <p>{{ study.info.goal }}</p>
 {% endif %}
 <dl>
-  <dt>Functional unit</dt><dd>{{ study.info.functional_unit }}. All results are given for this.</dd>
-  <dt>Boundary</dt><dd>{{ study.info.boundary }}</dd>
+  <dt>Functional unit</dt><dd>{% if study.info.functional_unit %}{{ study.info.functional_unit }}. All results are given for this.{% else %}Not stated{% endif %}</dd>
+  <dt>Boundary</dt><dd>{{ study.info.boundary or "Not stated" }}</dd>
   <dt>Audience</dt><dd>{{ study.info.audience or "Not stated" }}</dd>
 </dl>
 {% for title, key in [("Method", "method"), ("Assumptions", "assumptions"), ("Limitations", "limitations")] %}

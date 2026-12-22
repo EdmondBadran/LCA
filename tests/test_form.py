@@ -225,3 +225,9 @@ def test_a_scenario_can_raise_a_part_from_zero():
     lamp = form(line(1, quantity="0"), scenarios=[
         {"name": "With steel", "lines": [{"line": 1, "factor": "", "quantity": "5"}]}])
     assert calculate_form(lamp)["scenarios"][0]["total"] == approx(5 * 2.86158251)
+
+
+def test_two_parts_with_one_number_are_reported():
+    study, problems = read_form(form(line(1), line(1, part="Lid")))
+    assert [item.part for item in study.lines] == ["Body"]
+    assert "same number" in problems[0]["text"]
