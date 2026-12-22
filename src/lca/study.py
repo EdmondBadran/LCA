@@ -99,9 +99,7 @@ def load_study(folder: Path) -> Study:
     info = read_yaml(folder / "study.yaml")
     if not isinstance(info, dict) or not info.get("name"):
         raise LcaError(f"{folder / 'study.yaml'}: 'name' is missing")
-    for key in ("service_years", "life_years"):
-        if key in info:
-            check_years(info[key], f"study.yaml: {key}")
+    check_info(info)
 
     factors = {}
     for where, row in read_csv(folder / "factors.csv", ("factor_id", "unit", "climate")):
@@ -129,6 +127,21 @@ def load_study(folder: Path) -> Study:
         },
         benchmarks=optional_rows(folder / "benchmarks.csv", ("name", "climate")),
     )
+
+
+def check_info(info: dict) -> None:
+    for key in ("service_years", "life_years", "shipped_mass_kg"):
+        if key in info:
+            info[key] = above_zero(info[key], f"study.yaml: {key}")
+    if not isinstance(info.get("original") or "", str):
+        raise LcaError("study.yaml: original must be the path of a study folder")
+    for key in ("method", "assumptions", "limitations", "conclusions"):
+        if not isinstance(info.get(key) or [], list):
+            raise LcaError(f"study.yaml: {key} must be a list")
+    for key in ("completeness", "consistency"):
+        rows = info.get(key) or []
+        if not isinstance(rows, list) or not all(isinstance(row, dict) for row in rows):
+            raise LcaError(f"study.yaml: {key} must be a list with item, status and comment")
 
 
 def load_original(study: Study) -> Study | None:
@@ -196,10 +209,32 @@ def read_scenarios(path: Path) -> list[dict]:
     for scenario in scenarios:
         if not isinstance(scenario, dict) or not scenario.get("id") or not scenario.get("name"):
             raise LcaError(f"{path.name}: every scenario needs an id and a name")
+        if not isinstance(scenario["id"], str):
+            raise LcaError(f"{path.name}: a scenario id must be text, got {scenario['id']}")
         if scenario["id"] in seen:
             raise LcaError(f"{path.name}: the id '{scenario['id']}' is already taken")
+        check_scenario(scenario, f"{path.name}: scenario {scenario['name']}")
         seen.add(scenario["id"])
     return scenarios
+
+
+def check_scenario(scenario: dict, where: str) -> None:
+    """Refuse unknown words: a typo would otherwise leave the baseline unchanged unnoticed."""
+    refuse_unknown(scenario, ("id", "name", "description", "life_years", "lines"), where)
+    changes = scenario.get("lines") or []
+    if not isinstance(changes, list) or not all(isinstance(change, dict) for change in changes):
+        raise LcaError(f"{where}: lines must be a list of changes")
+    for change in changes:
+        refuse_unknown(change, ("line", "factor", "unit", "quantity", "low", "high"), where)
+        if not isinstance(change.get("factor", ""), str):
+            raise LcaError(f"{where}: factor must be text")
+        whole_number(change.get("line"), f"{where}: line")
+
+
+def refuse_unknown(row: dict, known: tuple[str, ...], where: str) -> None:
+    for key in row:
+        if key not in known:
+            raise LcaError(f"{where}: does not know '{key}'")
 
 
 def read_csv(path: Path, needed: tuple[str, ...]) -> list[tuple[str, dict]]:
@@ -214,6 +249,11 @@ def read_csv(path: Path, needed: tuple[str, ...]) -> list[tuple[str, dict]]:
                 raise LcaError(f"{path.name}: missing column {', '.join(missing)}")
             rows = []
             for raw in reader:
+                if any(raw.get(None) or []):  # a comma in a text cell shifts every later column
+                    raise LcaError(
+                        f"{path.name} line {reader.line_num}: too many cells. "
+                        "Put quotes around text that contains a comma"
+                    )
                 row = {key: (value or "").strip() for key, value in raw.items() if key}
                 if any(row.values()):
                     rows.append((f"{path.name} line {reader.line_num}", row))
@@ -259,8 +299,8 @@ def whole_number(value, label: str) -> int:
     return int(result)
 
 
-def check_years(value, label: str) -> float:
-    years = number(value, label)
-    if years <= 0:
+def above_zero(value, label: str) -> float:
+    result = number(value, label)
+    if result <= 0:
         raise LcaError(f"{label} must be more than zero")
-    return years
+    return result

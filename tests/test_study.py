@@ -34,9 +34,27 @@ def test_reads_files_saved_by_excel(write_study):
         ({"factors_csv": "factor_id,unit,climate\nSTEEL,kg,nan\n"}, "must be a number"),
         ({"factors_csv": "factor_id,unit,climate\nA,kg,1\nA,kg,2\n"}, "listed twice"),
         ({"factors_csv": "factor_id,unit,climate,quality\nA,kg,1,1 2 9\n"}, "five scores"),
+        ({"factors_csv": "factor_id,unit,climate\nSTEEL,kg,3,4\n"}, "too many cells"),
         ({"scenarios_yaml": "id: x\n"}, "expected a list"),
         ({"scenarios_yaml": "- name: x\n"}, "needs an id"),
         ({"scenarios_yaml": "- {id: a, name: A}\n- {id: a, name: B}\n"}, "already taken"),
+        ({"scenarios_yaml": "- {id: [1], name: A}\n"}, "id must be text"),
+        ({"scenarios_yaml": "- {id: a, name: A, life_year: 6}\n"}, "does not know 'life_year'"),
+        ({"scenarios_yaml": "- {id: a, name: A, lines: hello}\n"}, "list of changes"),
+        ({"scenarios_yaml": "- {id: a, name: A, lines: {line: 1}}\n"}, "list of changes"),
+        (
+            {"scenarios_yaml": "- {id: a, name: A, lines: [{line: 1, quantitty: 9}]}\n"},
+            "does not know 'quantitty'",
+        ),
+        (
+            {"scenarios_yaml": "- {id: a, name: A, lines: [{line: 1, factor: [1]}]}\n"},
+            "factor must be text",
+        ),
+        ({"study_yaml": "name: Lamp\nshipped_mass_kg: heavy\n"}, "shipped_mass_kg must be"),
+        ({"study_yaml": "name: Lamp\nshipped_mass_kg: 0\n"}, "more than zero"),
+        ({"study_yaml": "name: Lamp\noriginal: 5\n"}, "original must be"),
+        ({"study_yaml": "name: Lamp\nconclusions: hello\n"}, "conclusions must be a list"),
+        ({"study_yaml": "name: Lamp\ncompleteness: [a]\n"}, "completeness"),
     ],
 )
 def test_explains_what_is_wrong(write_study, files, message):

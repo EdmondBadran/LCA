@@ -2,7 +2,7 @@
 
 from dataclasses import replace
 
-from lca.study import LcaError, Line, Study, check_years, number
+from lca.study import LcaError, Line, Study, above_zero, number
 
 
 def apply_scenario(study: Study, scenario: dict) -> Study:
@@ -17,7 +17,7 @@ def apply_scenario(study: Study, scenario: dict) -> Study:
 
     info = dict(study.info)
     if "life_years" in scenario:
-        info["life_years"] = check_years(scenario["life_years"], f"scenario {name}: life_years")
+        info["life_years"] = above_zero(scenario["life_years"], f"scenario {name}: life_years")
     return replace(study, info=info, lines=list(lines.values()))
 
 
