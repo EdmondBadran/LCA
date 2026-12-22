@@ -15,7 +15,7 @@
 }
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
-body { margin: 0; overflow-x: clip; background: var(--metal); color: var(--ink); font: 1rem/1.5 "Segoe UI", system-ui, -apple-system, sans-serif; }
+body { margin: 0; background: var(--metal); color: var(--ink); font: 1rem/1.5 "Segoe UI", system-ui, -apple-system, sans-serif; }
 h1, h2, h3, button, .total, .steps { font-family: var(--drawn); }
 h1 { font-size: 2.1rem; line-height: 1.1; font-weight: 600; margin: 0 0 .5rem; }
 h2 { font-size: 1.4rem; line-height: 1.2; font-weight: 600; margin: 2.5rem 0 .5rem; }
@@ -59,7 +59,7 @@ textarea { resize: vertical; min-height: 4.2rem; field-sizing: content; }
 .steps [aria-current] { font-weight: 700; }
 .steps small { display: block; font: .85rem/1.3 "Segoe UI", system-ui, sans-serif; }
 
-.desk { display: grid; grid-template-columns: minmax(0, 1fr) 25rem; gap: 2rem clamp(1.5rem, 4vw, 4rem); padding: 1.5rem clamp(1rem, 3vw, 2.5rem) 5rem; }
+.desk { overflow-x: clip; display: grid; grid-template-columns: minmax(0, 1fr) 25rem; gap: 2rem clamp(1.5rem, 4vw, 4rem); padding: 1.5rem clamp(1rem, 3vw, 2.5rem) 5rem; }
 #work { outline: 0; max-width: 62rem; }
 #work.enter > * { animation: arrive .4s var(--glide) backwards; }
 @keyframes arrive { from { opacity: 0; transform: translateX(var(--from, 18px)); } }
