@@ -1,0 +1,99 @@
+import json
+import re
+from itertools import pairwise
+
+import pytest
+from pytest import approx
+
+from conftest import ROOT
+from lca.cli import main
+from lca.impacts import calculate
+from lca.report import gather
+from lca.site import cases, flow, histogram, stack, waterfall, whole_dots, write_site
+from lca.study import LcaError, load_study
+
+
+@pytest.fixture(scope="module")
+def laptop():
+    return load_study(ROOT / "studies" / "laptop")
+
+
+@pytest.fixture(scope="module")
+def facts(laptop):
+    return gather(laptop, 200)
+
+
+@pytest.fixture(scope="module")
+def page(laptop, tmp_path_factory):
+    folder = tmp_path_factory.mktemp("site")
+    return write_site(laptop, [load_study(ROOT / "studies" / "tire")], folder, runs=200)
+
+
+def test_layers_add_up_to_the_footprint(facts):
+    layers = {layer["name"]: layer["kg"] for layer in stack(facts["results"])}
+    assert layers["Display"] == approx(36.2 + 0.25 * 1.40276667)
+    assert layers["Chips and boards"] == approx(12 * 2.8 + 0.03 * 179)
+    assert sum(layers.values()) == approx(facts["baseline"])
+
+
+def test_waterfall_steps_connect(facts):
+    rows = waterfall(facts)
+    for before, after in pairwise(rows[:-1]):
+        assert after["from"] == approx(before["to"])
+    assert rows[-2]["to"] == approx(rows[-1]["to"])
+    assert rows[0]["width"] == 100
+
+
+def test_one_dot_per_kilogram(facts):
+    assert whole_dots({"a": 1.6, "b": 1.3, "c": 2.1}) == {"a": 2, "b": 1, "c": 2}
+    for width in (900, 360):
+        ribbons = flow(facts["results"], width)["ribbons"]
+        assert sum(ribbon["dots"] for ribbon in ribbons) == 135
+        assert sum(ribbon["kg"] for ribbon in ribbons) == approx(facts["baseline"])
+
+
+def test_histogram_counts_every_run(facts):
+    chart = histogram(facts["spread"])
+    assert sum(chart["counts"]) == len(chart["order"]) == 200
+
+
+def test_scenario_stages_keep_their_labels(laptop, facts, page):
+    """The browser gets the stages as a list; as a dictionary they once arrived reordered."""
+    text = page.read_text(encoding="utf-8")
+    sent = json.loads(re.search(r'<script id="data"[^>]*>(.*?)</script>', text, re.DOTALL)[1])
+    labels = re.findall(r'<div class="bar"><span>([^<]+)</span>', text.split('id="sure"')[0])
+    for case, expected in zip(sent["cases"], cases(laptop, facts), strict=True):
+        assert [stage for stage, _ in case["stages"]] == labels
+        assert sum(kg for _, kg in case["stages"]) == approx(expected["climate"])
+    assert dict(sent["cases"][0]["stages"])["Component"] == approx(89.74, abs=0.005)
+
+
+def test_page_is_self_contained_and_careful(page):
+    text = page.read_text(encoding="utf-8")
+    assert not re.findall(r'(?:src|@import|url\()\s*=?\s*["\']?https?:', text)
+    assert "<link" not in text
+    assert text.count("<script") == 2  # the data and the one script
+    lowered = text.lower()
+    assert "compliant" not in lowered and "certified" not in lowered
+    for supplier in ("CATL", "Foxconn", "Hydro"):
+        assert supplier not in text
+
+
+def test_every_local_link_exists(page):
+    text = page.read_text(encoding="utf-8")
+    links = [link for link in re.findall(r'href="([^"]+)"', text) if "://" not in link]
+    assert "report.html" in links and "tire/report.html" in links
+    for link in links:
+        assert link.startswith("#") and f'id="{link[1:]}"' in text or (page.parent / link).exists()
+
+
+def test_other_products_are_refused_politely(tmp_path, capsys):
+    bottle = str(ROOT / "studies" / "bottle")
+    assert main(["site", bottle, "--out", str(tmp_path / "site"), "--runs", "10"]) == 1
+    assert "scenarios" in capsys.readouterr().err
+    assert not (tmp_path / "site").exists()
+
+
+def test_the_drawing_needs_the_laptop_parts(small_study):
+    with pytest.raises(LcaError, match="needs the part 'Display'"):
+        stack(calculate(small_study))

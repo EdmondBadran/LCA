@@ -1,7 +1,7 @@
 # A laptop's footprint, from spreadsheet to full study
 
-I started with an Excel workbook that said a 13-inch laptop causes 368 kg CO2e. This project is what
-happened when I took that number seriously. The corrected answer is **135 kg CO2e over four years of
+I started with an Excel workbook that put a 13-inch laptop at 368 kg CO2e, once a double count in its
+formulas was fixed (it showed 371). This project is what happened when I took that number seriously. The corrected answer is **135 kg CO2e over four years of
 use**, with a 95% range of 117 to 167.
 
 The study is structured following ISO 14040 and ISO 14044. It is a screening study, nobody independent
@@ -57,8 +57,15 @@ lca report studies/laptop       # write the full report to out/laptop/report.htm
 |---|---|
 | `lca run STUDY` | Checks the data, prints the result and saves the tables |
 | `lca report STUDY` | Writes the report: goal, inventory, impacts, interpretation, change log |
+| `lca site STUDY` | Builds the animated website for the laptop study |
 | `lca import WORKBOOK --out DIR` | Turns the original Excel workbook into study folders |
 | `lca suppliers FILE` | Scores suppliers, as the workbook did |
+
+To build the website and open it from `site/index.html`:
+
+```
+lca site studies/laptop --examples studies/bottle studies/tire
+```
 
 ## Use it for another product
 

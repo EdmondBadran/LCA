@@ -66,6 +66,18 @@ Specialists know the method, and 10,000 runs take about a second without numpy. 
 variance that ecoinvent uses for transport is not applied, because freight quantities have their own
 range.
 
+## The website draws its charts in Python
+
+The script replays charts that are already complete, so the page works without it and a test can read
+the numbers. Text uses fonts already on the reader's device.
+**Rejected:** a chart library or web fonts from another server (tracking and breakage), and looping
+background motion (it explains nothing).
+
+## The laptop comes apart into layers as thick as their footprint
+
+The opening is the result itself, not an illustration beside it. Charging and everything else are layers
+too, so the stack adds up to the total.
+
 ## Supplier scores stay out of the public story
 
 They rate real companies on unverified figures. The command remains because the workbook had it.

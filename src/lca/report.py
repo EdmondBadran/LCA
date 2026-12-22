@@ -121,7 +121,7 @@ def gather(study: Study, runs: int = 10_000) -> dict:
     }
 
 
-def write_report(study: Study, out: Path, runs: int = 10_000) -> Path:
+def page_environment() -> Environment:
     environment = Environment(
         loader=PackageLoader("lca"), autoescape=True, trim_blocks=True, lstrip_blocks=True
     )
@@ -130,8 +130,12 @@ def write_report(study: Study, out: Path, runs: int = 10_000) -> Path:
     environment.filters["share"] = lambda value, whole: 100 * value / whole if whole else 0
     environment.filters["exact"] = exact
     environment.tests["web_link"] = lambda url: str(url).startswith(("https://", "http://"))
-    page = environment.get_template("report.html.j2").render(
-        **gather(study, runs), written=datetime.date.today().isoformat()
+    return environment
+
+
+def write_report(study: Study, out: Path, runs: int = 10_000, facts: dict | None = None) -> Path:
+    page = page_environment().get_template("report.html.j2").render(
+        **(facts or gather(study, runs)), written=datetime.date.today().isoformat()
     )
     out.mkdir(parents=True, exist_ok=True)
     path = out / "report.html"

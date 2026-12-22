@@ -21,7 +21,8 @@ src/lca/
   workbook.py      Excel import
   suppliers.py     supplier scorecard
   report.py        CSV, Excel and HTML report (templates/report.html.j2)
-  cli.py           run, report, import, suppliers
+  site.py          the website (templates/site.html.j2, site.css, site.js)
+  cli.py           run, report, site, import, suppliers
 studies/laptop     the main study
 studies/bottle, studies/tire     smaller examples
 studies/original   exact output of `lca import` on the workbook; never edited by hand
@@ -48,6 +49,10 @@ tests/             one file per module, plus test_studies.py for the published n
 - **ISO sentence.** The report prints it only when the study has a goal, method, completeness check,
   consistency check and conclusions. The bottle and tire do not.
 - **Output** goes to `out/<study>` unless `--out` is given.
+- **Website.** `lca site` writes `index.html`, the reports and the tables to `site/`. Python draws every
+  chart finished; `site.js` only replays them and runs the scenario chooser. Without JavaScript or with
+  reduced motion the page shows the finished charts. The opening drawing needs the laptop's part names,
+  so other products get an error. Supplier scores are not on it.
 - **Unknown keys** in `scenarios.yaml` are errors, so a typo cannot pass as "no change".
 - **Exports.** Text starting with `=`, `+`, `-` or `@` gets a leading apostrophe.
 - **Errors** a user can cause are `LcaError`: one `error:` line, exit code 1.
@@ -59,5 +64,5 @@ Laptop 135.34 kg CO2e (95% range 117 to 167), bottle 0.166, tire 30.13. Original
 
 ## Not done
 
-Energy and water corrections are not itemised in the change log. The animated website and `lca site`, the plain-English walkthrough, publishing. No independent
+Energy and water corrections are not itemised in the change log. The plain-English walkthrough, publishing. No independent
 critical review. Nobody has checked the study against the text of the ISO standards themselves.

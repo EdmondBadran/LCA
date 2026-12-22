@@ -53,7 +53,7 @@ lca = "lca.cli:main"
 where = ["src"]
 
 [tool.setuptools.package-data]
-lca = ["templates/*.j2"]
+lca = ["templates/*"]
 
 [tool.ruff]
 line-length = 100

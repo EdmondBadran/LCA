@@ -8,6 +8,7 @@ from lca import __version__
 from lca.checks import check_study
 from lca.impacts import by_stage, calculate, summary, total
 from lca.report import write_report, write_tables
+from lca.site import write_site
 from lca.study import UNITS, LcaError, Study, load_study
 from lca.suppliers import score_suppliers
 from lca.workbook import import_workbook
@@ -45,6 +46,13 @@ def build_parser() -> argparse.ArgumentParser:
     report.add_argument("--out", type=Path, help="folder for the results (out/<study>)")
     report.add_argument("--runs", type=positive, default=10_000, help="Monte Carlo runs")
     report.set_defaults(command=report_study)
+
+    site = commands.add_parser("site", help="build the website for the laptop study")
+    site.add_argument("study", type=Path)
+    site.add_argument("--examples", type=Path, nargs="*", default=[], help="smaller studies to link")
+    site.add_argument("--out", type=Path, default=Path("site"))
+    site.add_argument("--runs", type=positive, default=10_000, help="Monte Carlo runs")
+    site.set_defaults(command=build_site)
 
     importer = commands.add_parser("import", help="turn the original workbook into study folders")
     importer.add_argument("workbook", type=Path)
@@ -103,6 +111,12 @@ def report_study(args) -> None:
     study = checked_study(args.study)
     out = args.out or default_out(study)
     print(f"Wrote {write_report(study, out, args.runs)}")
+
+
+def build_site(args) -> None:
+    study = checked_study(args.study)
+    examples = [checked_study(folder) for folder in args.examples]
+    print(f"Wrote {write_site(study, examples, args.out, args.runs)}")
 
 
 def import_studies(args) -> None:

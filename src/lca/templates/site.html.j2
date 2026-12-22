@@ -1,0 +1,199 @@
+{% macro picture(kind) %}
+{% if kind == "screen" %}
+<rect x="4" y="4" width="92" height="62" rx="2" class="dark"/><rect x="14" y="16" width="10" height="42" class="glow"/><rect x="30" y="34" width="10" height="24" class="glow"/><rect x="46" y="40" width="10" height="18" class="glow"/><rect x="62" y="30" width="10" height="28" class="glow"/><rect x="78" y="42" width="10" height="16" class="glow"/>
+{% elif kind == "keys" %}
+{% for row in range(5) %}{% for key in range(12) %}<rect x="{{ 5 + key * 7.6 }}" y="{{ 5 + row * 7.6 }}" width="6" height="6" rx="1" class="dark"/>{% endfor %}{% endfor %}
+<rect x="32" y="46" width="36" height="20" rx="2" class="faint"/>
+{% elif kind == "chips" %}
+<rect x="6" y="6" width="88" height="58" rx="2" class="board"/><rect x="36" y="18" width="24" height="24" rx="1" class="dark"/><rect x="42" y="24" width="12" height="12" class="glow"/>
+<rect x="68" y="14" width="18" height="8" class="dark"/><rect x="68" y="26" width="18" height="8" class="dark"/><rect x="68" y="38" width="18" height="8" class="dark"/><rect x="14" y="14" width="12" height="16" class="dark"/><rect x="14" y="48" width="34" height="8" class="dark"/>
+{% elif kind == "cells" %}
+{% for cell in range(4) %}<rect x="{{ 6 + cell * 22.5 }}" y="8" width="20" height="54" rx="2" class="dark"/>{% endfor %}
+{% elif kind == "case" %}
+<rect x="6" y="6" width="88" height="58" rx="5" class="line"/><circle cx="14" cy="14" r="2" class="dark"/><circle cx="86" cy="14" r="2" class="dark"/><circle cx="14" cy="56" r="2" class="dark"/><circle cx="86" cy="56" r="2" class="dark"/>
+{% elif kind == "plug" %}
+<path d="M54 8L34 38H48L44 62L66 30H52z" class="glow"/>
+{% else %}
+<path d="M0 35H100M50 0V70" class="line"/>
+{% endif %}
+{% endmacro %}
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A laptop's footprint, taken apart</title>
+<meta name="description" content="{{ study.info.owner }} turned a spreadsheet estimate of {{ original_total|short }} kg CO2e for a 13-inch laptop into a full life-cycle assessment. The result is {{ baseline|short }} kg.">
+<style>
+{% include "site.css" %}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the story</a>
+<main id="main">
+
+<header class="opening">
+  <div class="words">
+    <h1>The spreadsheet said {{ original_total|short }}&nbsp;kg. The laptop says&nbsp;{{ baseline|short }}.</h1>
+    <p class="lead">I'm {{ study.info.owner }}. I took an Excel estimate of a 13-inch laptop's climate footprint, found what was wrong with it, and turned it into a full life-cycle assessment that runs as a Python program.</p>
+    <p class="answer"><strong><span id="count">{{ baseline|short }}</span> kg CO2e</strong><br>for {{ study.info.functional_unit[0]|lower }}{{ study.info.functional_unit[1:] }}. In 95% of {{ "{:,}".format(runs) }} test runs, the answer lies between {{ spread.low|short }} and {{ spread.high|short }}.</p>
+    <p><a class="button" href="report.html">Read the full report</a> <a href="https://github.com/EdmondBadran/LCA">See the code</a></p>
+  </div>
+  <figure>
+    {% set scale = 2.2 %}{% set gap = 34 %}
+    {% set place = namespace(y=4) %}
+    {% set tops = [] %}
+    {% for layer in layers %}{% set _ = tops.append(place.y) %}{% set place.y = place.y + layer.kg * scale + gap %}{% endfor %}
+    <svg id="laptop" viewBox="0 0 550 {{ (place.y - gap + 128)|round|int }}" data-gap="{{ gap }}" role="img" aria-label="The laptop as a stack of layers, each as thick as its climate impact: {% for layer in layers %}{{ layer.name }} {{ layer.kg|short }} kg{{ ", " if not loop.last }}{% endfor %}.">
+      {% for layer in layers|reverse %}
+      {% set t = layer.kg * scale %}{% set y = tops[loop.revindex0] %}
+      <g class="layer" data-y="{{ "%.1f"|format(y) }}" data-t="{{ "%.1f"|format(t) }}" transform="translate(123 {{ "%.1f"|format(y) }})">
+        <polygon class="side left" points="-119,50.4 51,122.4 51,{{ "%.1f"|format(122.4 + t) }} -119,{{ "%.1f"|format(50.4 + t) }}"/>
+        <polygon class="side right" points="51,122.4 170,72 170,{{ "%.1f"|format(72 + t) }} 51,{{ "%.1f"|format(122.4 + t) }}"/>
+        <g class="top" transform="matrix(1.7 .72 -1.7 .72 0 0)"><rect width="100" height="70" class="plate"/>{{ picture(layer.picture) }}</g>
+        <g class="label" transform="translate(0 {{ "%.1f"|format(72 + t / 2) }})"><path d="M174 0H196"/><text x="202" y="7"><tspan class="kg">{{ layer.kg|short }}</tspan> {{ layer.name }}</text></g>
+      </g>
+      {% endfor %}
+    </svg>
+    <figcaption>Each layer is as thick as its footprint, in kg CO2e. <button type="button" data-replay="laptop" hidden>Take it apart again</button></figcaption>
+  </figure>
+</header>
+
+<section id="changes">
+  <h2>Two mistakes made up most of the old answer</h2>
+  <p>In the workbook, a sea-freight distance was typed where weight times distance belongs, and the battery was ten times too large. Other things were missing altogether: the display, four years of charging, and disposal. Fixing all of it moves the total step by step.</p>
+  <div class="falls" role="table" aria-label="Corrections in kg CO2e">
+    {% for row in waterfall %}
+    <div class="fall {{ row.kind }}" role="row">
+      <span role="cell">{{ row.name }}</span>
+      <span class="track" aria-hidden="true"><i style="left: {{ "%.2f"|format(row.left) }}%; width: {{ "%.2f"|format(row.width) }}%"></i></span>
+      <span class="value" role="cell">{% if row.kind == "total" %}{{ row.to|short }}{% else %}{{ row.effect|signed }}{% endif %}</span>
+    </div>
+    {% endfor %}
+  </div>
+  <p class="key"><i class="down"></i> lowers the total <i class="up"></i> raises it &nbsp; <button type="button" data-replay="changes" hidden>Play again</button></p>
+  {% if study.info.original_note %}<p>{{ study.info.original_note }}</p>{% endif %}
+  <p>The program refuses to write this page if a change is not explained. <a href="report.html">The report</a> gives the reason and source for each one.</p>
+</section>
+
+<section id="flow">
+  <h2>Most of it happens before the laptop is switched on</h2>
+  <p>Follow each kilogram from the part that causes it to the stage of life where it happens. Every dot is one kilogram of CO2e, {{ baseline|short }} in all.</p>
+  {% for chart in flows %}
+  <svg class="flow {{ "wide" if loop.first else "narrow" }}" viewBox="0 0 {{ chart.width }} {{ chart.height|round|int }}" role="img" aria-label="Flow of climate impact from parts to life-cycle stages. The table below holds the same numbers.">
+    {% for ribbon in chart.ribbons %}
+    <path class="ribbon" d="{{ ribbon.path }}" stroke-width="{{ "%.1f"|format(ribbon.size) }}" data-dots="{{ ribbon.dots }}" data-stage="{{ ribbon.stage }}"><title>{{ ribbon.part }}, {{ ribbon.stage }}: {{ ribbon.kg|short }} kg CO2e</title></path>
+    {% endfor %}
+    {% for node in chart.left %}
+    <rect class="node" x="{{ chart.x1 - 6 }}" y="{{ "%.1f"|format(node.y) }}" width="6" height="{{ "%.1f"|format(node.size) }}"/>
+    <text x="{{ chart.x1 - 12 }}" y="{{ "%.1f"|format(node.y + node.size / 2 + 5) }}" text-anchor="end">{{ node.name }}</text>
+    {% endfor %}
+    {% for node in chart.right %}
+    <rect class="node" x="{{ chart.x2 }}" y="{{ "%.1f"|format(node.y) }}" width="6" height="{{ "%.1f"|format(node.size) }}"/>
+    <text x="{{ chart.x2 + 12 }}" y="{{ "%.1f"|format(node.y + node.size / 2 + 5) }}">{{ node.name }} <tspan class="kg">{{ node.kg|short }}</tspan></text>
+    {% endfor %}
+  </svg>
+  {% endfor %}
+  <p class="key"><button type="button" data-replay="flow" hidden>Send the dots again</button></p>
+  <details>
+    <summary>Show as a table</summary>
+    <div class="scroll"><table>
+      <thead><tr><th>Part</th><th>Stage</th><th class="n">kg CO2e</th></tr></thead>
+      <tbody>{% for result in ranked %}<tr><td>{{ result.line.part }}</td><td>{{ result.line.stage }}</td><td class="n">{{ result.climate|short }}</td></tr>{% endfor %}</tbody>
+    </table></div>
+  </details>
+</section>
+
+<section id="whatif">
+  <h2>What if the laptop were different?</h2>
+  <p>Pick a change. Every option answers the same need, four years of use, so the results can be compared fairly.</p>
+  <div class="chooser" hidden>
+    <fieldset>
+      <legend>Change one thing</legend>
+      {% for case in cases %}
+      <label><input type="radio" name="case" value="{{ loop.index0 }}"{{ " checked" if loop.first }}> <span>{{ case.name }}</span></label>
+      {% endfor %}
+    </fieldset>
+    <div class="outcome">
+      <p class="answer" aria-live="polite"><strong><span id="case-total">{{ baseline|short }}</span> kg CO2e</strong> <span id="case-change"></span><br><span id="case-text">{{ cases[0].description }}</span></p>
+      <div class="bars">
+        {% for stage, kg in cases[0].stages %}
+        <div class="bar"><span>{{ stage }}</span><span class="track" aria-hidden="true"><i></i><b></b></span><span class="value"></span></div>
+        {% endfor %}
+      </div>
+      <p class="key"><b></b> marks the laptop as studied</p>
+    </div>
+  </div>
+  <details class="all-cases">
+    <summary>Show all options as a table</summary>
+    <div class="scroll"><table>
+      <thead><tr><th>Option</th><th class="n">kg CO2e</th><th class="n">95% range</th><th class="n">Better than as studied</th></tr></thead>
+      <tbody>{% for case in cases %}<tr><td>{{ case.name }}</td><td class="n">{{ case.climate|short }}</td><td class="n">{{ case.low|short }} to {{ case.high|short }}</td><td class="n">{% if case.chance is not none %}{{ "%.0f%%"|format(100 * case.chance) }} of runs{% endif %}</td></tr>{% endfor %}</tbody>
+    </table></div>
+  </details>
+</section>
+
+<section id="sure">
+  <h2>How sure is {{ baseline|short }}?</h2>
+  <p>No input is known exactly, so the program works out the footprint {{ "{:,}".format(runs) }} times, each time with slightly different inputs. Most answers land between {{ spread.low|short }} and {{ spread.high|short }}.</p>
+  <figure>
+    <div class="histogram" role="img" aria-label="Histogram of {{ "{:,}".format(runs) }} runs. 95% lie between {{ spread.low|short }} and {{ spread.high|short }} kg CO2e, with a median of {{ spread.median|short }}.">
+      <div class="columns">{% for count in histogram.counts %}<i class="{{ "inside" if histogram.inside[loop.index0] }}" style="height: {{ "%.2f"|format(100 * count / histogram.tallest) }}%"></i>{% endfor %}</div>
+      <div class="ticks">{% for kg, at in histogram.ticks %}<span style="left: {{ "%.2f"|format(at) }}%">{{ kg }}</span>{% endfor %}</div>
+    </div>
+    <figcaption><span id="runs">{{ "{:,}".format(runs) }}</span> runs, kg CO2e. Blue bars hold 95% of them. <button type="button" data-replay="sure" hidden>Run it again</button></figcaption>
+  </figure>
+  <h3>What moves the answer most</h3>
+  <p>The total when one input takes its low or high value and the rest stay put.</p>
+  {% set shown = swings[:5] %}
+  {% set least = shown|map(attribute="low")|min %}{% set most = shown|map(attribute="high")|max %}
+  <div class="bars swings">
+    {% for swing in shown %}
+    <div class="bar"><span>{{ swing.name }}</span><span class="track" aria-hidden="true"><i style="left: {{ "%.1f"|format(100 * (swing.low - least) / (most - least)) }}%; width: {{ "%.1f"|format(100 * swing.size / (most - least)) }}%"></i><b style="left: {{ "%.1f"|format(100 * (baseline - least) / (most - least)) }}%"></b></span><span class="value">{{ swing.low|short }} to {{ swing.high|short }}</span></div>
+    {% endfor %}
+  </div>
+  <p class="key"><b></b> marks the result, {{ baseline|short }}</p>
+</section>
+
+<section id="method">
+  <h2>How the study is built</h2>
+  <p>It is structured following ISO 14040 and ISO 14044, the international standards for life-cycle assessment. It is a screening study, nobody independent has reviewed it, and it makes no claim to meet every requirement of the standards.</p>
+  <ol class="phases">
+    <li><h3>Goal and scope</h3><p>{{ study.info.goal }}</p></li>
+    <li><h3>Inventory</h3><p>{{ results|length }} lines list what the laptop needs over its life. Each has a source or is marked as an estimate.</p></li>
+    <li><h3>Impact assessment</h3><p>Each amount is multiplied by its climate factor and added up by stage. Energy and water are partial and stay in the report.</p></li>
+    <li><h3>Interpretation</h3><p>What matters most, what is uncertain, what is missing, and how the result compares with published laptops.</p></li>
+  </ol>
+  <h3>What to keep in mind</h3>
+  <ul>{% for text in study.info.limitations %}<li>{{ text }}</li>{% endfor %}</ul>
+  <details>
+    <summary>Show assumptions</summary>
+    <ul>{% for text in study.info.assumptions %}<li>{{ text }}</li>{% endfor %}</ul>
+  </details>
+  <details>
+    <summary>Show sources</summary>
+    <ul>{% for row in study.sources.values() %}<li>{{ row.citation }}{% if row.url is web_link %} <a href="{{ row.url }}">Open source</a>{% endif %}</li>{% endfor %}</ul>
+  </details>
+</section>
+
+<section id="files">
+  <h2>Take a closer look</h2>
+  <ul class="files">
+    <li><a href="report.html">Full study report</a></li>
+    <li><a href="results.xlsx" download>Results as an Excel file</a></li>
+    <li><a href="results.csv" download>Results as a CSV file</a></li>
+    <li><a href="https://github.com/EdmondBadran/LCA">Program and data on GitHub</a></li>
+    {% for example, folder in examples %}
+    <li><a href="{{ folder }}/report.html">Smaller example: {{ example.name }}</a></li>
+    {% endfor %}
+  </ul>
+</section>
+</main>
+<footer><p>{{ study.info.owner }}, {{ study.info.date.year }}. Contains public sector information licensed under the <a href="https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/">Open Government Licence v3.0</a>. Electricity data from Ember and battery data from Dai et al. (2019), both CC BY 4.0, adapted.</p></footer>
+{% set data = {"cases": cases, "order": histogram.order, "total": baseline} %}
+<script id="data" type="application/json">{{ data|tojson }}</script>
+<script>
+{% include "site.js" %}
+</script>
+</body>
+</html>
