@@ -179,24 +179,31 @@ dialog[open]::backdrop { animation: dim .28s; }
   .path ol { gap: .2rem; }
   .path li a { padding: .7rem clamp(.35rem, 2vw, .6rem); }
 }
-/* On a phone the drawing stays on top and the text passes underneath it. */
+/* On a phone the drawing and the text share one screen. The text rests at the bottom and the drawing fills
+   what is left. Between two texts the drawing grows, then makes room again: see share() in story.js. */
 @media (max-width: 48rem) {
-  .js .tale { display: block; }
-  .js .stage { top: 2.9rem; height: 43vh; height: 43svh; z-index: 2; background: var(--metal); margin: 0 -1.25rem; padding: .5rem 1.25rem; border-bottom: 1px solid var(--edge); }
-  .readout { min-height: 2.1rem; margin: 0; font-size: .95rem; }
+  .js { --above: 2.9rem; }
+  .js .tale { grid-template-columns: minmax(0, 1fr); }
+  .js .stage, .js .beats { grid-area: 1 / 1; }
+  .js .stage { top: var(--above); height: 45vh; }
+  .js .beats { position: relative; z-index: 1; pointer-events: none; }
+  .js .words { pointer-events: auto; top: calc(var(--screen) - var(--tall, 24rem) - 1rem); }
+  .readout { min-height: 2.1rem; margin: .5rem 0 0; font-size: .95rem; }
   .readout strong { font-size: 2.1rem; }
   #delta { font-size: 1rem; padding: .3rem .55rem; }
-  .stage::before, .stage::after { inset: 0; }
+  .stage::before, .stage::after { inset: 0 -1.25rem; }
   .doors a { grid-template-columns: 5.5rem minmax(0, 1fr); padding: 1.25rem; }
   #drawing { flex: 1 1 0; }
-  .scene text { font-size: 27px; }
-  .js .beat { min-height: 85vh; padding: 1.5rem 0; scroll-margin-top: 46vh; }
-  .js .beat.fix { min-height: 75vh; }
-  .js .beat:last-child { padding-bottom: 1.5rem; }
-  .js .words { top: min(2.9rem + .43 * var(--screen) + 1rem, var(--screen) - var(--tall, 24rem) - 1rem); }
-  .js #open { min-height: 230vh; }
-  .js #life { min-height: 185vh; }
-  .beat p { font-size: 1.1rem; line-height: 1.5; margin-bottom: .75rem; }
+  .scene text { font-size: 23px; }
+  .js .beat, .js .beat.fix { --stay: 45vh; min-height: calc(var(--tall, 24rem) + 5rem + var(--stay)); padding: 2.5rem 0; scroll-margin-top: calc(var(--screen) - var(--tall, 24rem) - 6rem); }
+  .js #meet { --stay: 75vh; }
+  .js #open { --stay: 170vh; }
+  .js #life { --stay: 130vh; }
+  .js .beat:last-child { padding-bottom: 1rem; }
+  .beat h1 { font-size: 2.1rem; margin-bottom: .7rem; }
+  .beat h2 { font-size: 1.9rem; margin-bottom: .6rem; }
+  .beat p { font-size: 1.05rem; line-height: 1.45; margin-bottom: .6rem; }
+  .cue { display: none; }
   .doors { grid-template-columns: minmax(0, 1fr); }
   dialog { width: 100%; max-width: 100%; max-height: 82vh; margin: auto 0 0; border-radius: 12px 12px 0 0; }
 }

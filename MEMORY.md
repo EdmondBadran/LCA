@@ -140,6 +140,9 @@ drawing and the scroll goes through the layers instead. This makes the page abou
 Rejected: fading texts in and out in one place, because a reader who scrolls quickly sees none of them, and
 locking the scroll.
 
+On 2026-12-23 Edmond found that a fixed picture above scrolling text felt like two halves of a screen. On a
+phone the two now share it. Rejected: text on top of the drawing, because labels and text would collide.
+
 ## Motion on the other pages answers the reader, and nothing slides in on scroll
 
 Decided 2026-12-21. Movement is short and shows what changed: a marker, a highlight, a count. Rejected:

@@ -351,7 +351,7 @@ find("input[name=case]").forEach((input) => input.addEventListener("change", () 
 }));
 
 // The last part of the text whose top has passed one line of the screen decides the scene. On a phone
-// the line lies lower, because the drawing covers the top.
+// the line lies near the bottom, so that the drawing changes while it has the screen to itself.
 const beats = find(".beat");
 const points = find(".path li a");
 function mark(id) {
@@ -364,23 +364,69 @@ function mark(id) {
   });
 }
 function follow(seconds) {
-  const line = innerHeight * (phone.matches ? 0.72 : 0.55);
+  const line = innerHeight * (phone.matches ? 0.92 : 0.55);
   const passed = beats.filter((beat) => beat.getBoundingClientRect().top < line);
   const { id } = passed.at(-1) ?? beats[0];
   if (id === current.id && seconds !== 0) return;
   show(id, seconds);
   mark(id);
 }
+// How far the text of a part has waited, and how far it can.
+const FADE = 110; // the last stretch of the wait, in which the text fades on a phone
+function waited(beat) {
+  const words = beat.querySelector(".words");
+  const { paddingTop, paddingBottom } = getComputedStyle(beat);
+  return {
+    room: beat.clientHeight - parseFloat(paddingTop) - parseFloat(paddingBottom) - words.offsetHeight,
+    moved: words.getBoundingClientRect().top - beat.getBoundingClientRect().top - parseFloat(paddingTop),
+  };
+}
+
+// On a phone: the drawing takes all the space above the text. When one text has faded the drawing grows,
+// and the next text gently pushes it back, so the two never cover each other.
+const stage = document.querySelector(".stage");
+function share() {
+  const all = find(".words");
+  if (!phone.matches) {
+    stage.style.height = stage.style.transform = "";
+    all.forEach((words) => { words.style.opacity = words.style.maskImage = words.style.pointerEvents = ""; });
+    return;
+  }
+  const top = parseFloat(getComputedStyle(stage).top);
+  const least = innerHeight * 0.34;
+  let floor = innerHeight;
+  let away = 0;
+  all.forEach((words, index) => {
+    const beat = words.parentElement;
+    const place = words.getBoundingClientRect().top;
+    const rest = innerHeight - words.offsetHeight - 16;
+    const last = index === all.length - 1;
+    const { room, moved } = waited(beat);
+    const fade = last ? 0 : during(moved, room - FADE, room - 2); // heights are rounded
+    words.style.opacity = 1 - fade;
+    words.style.pointerEvents = fade > 0.6 ? "none" : "";
+    if (last) away = Math.max(rest - place, 0); // the end of the story: both leave together
+    const grown = during(rest - place, 0, 240);
+    const line = fade < 1 ? Math.max(place, last ? rest : 0) : between(rest, innerHeight, grown ** 2 * (3 - 2 * grown));
+    // With reduced motion the drawing only changes size when the scene does.
+    if (still.matches) floor = beat.id === current.id ? rest : floor;
+    else if (place < innerHeight) floor = Math.min(floor, line);
+    // Text too tall for the screen dissolves below the drawing instead of covering it.
+    const hidden = least - place - away;
+    words.style.maskImage = hidden > 0 && fade < 1 && !away
+      ? `linear-gradient(transparent ${hidden}px, #000 ${hidden + 28}px)` : "";
+  });
+  stage.style.height = `${Math.max(floor, least) - top - 8}px`;
+  stage.style.transform = away ? `translateY(${-away}px)` : "";
+}
+
 // While the text waits, scrolling goes through the layers from top to bottom.
 function tour() {
   const beat = document.getElementById(current.id);
   const guide = beat.querySelector(".tour");
   if (!guide) return;
-  const words = beat.querySelector(".words");
-  const { paddingTop, paddingBottom } = getComputedStyle(beat);
-  const room = beat.clientHeight - parseFloat(paddingTop) - parseFloat(paddingBottom) - words.offsetHeight;
-  const moved = words.getBoundingClientRect().top - beat.getBoundingClientRect().top - parseFloat(paddingTop);
-  const place = Math.floor((moved / Math.max(room, 1)) * groups.length);
+  const { room, moved } = waited(beat);
+  const place = Math.floor((moved / Math.max(room - (phone.matches ? FADE : 0), 1)) * groups.length);
   const reached = groups[Math.min(Math.max(place, 0), groups.length - 1)];
   if (reached === toured) return;
   toured = reached;
@@ -394,17 +440,24 @@ function tour() {
   guide.querySelector(".what span").textContent = `${kilos(kg)} kg, ${part.toFixed(0)}%. See why`;
   guide.querySelector("i").style.width = `${part}%`;
 }
-const measure = new ResizeObserver((entries) => entries.forEach(({ target }) =>
-  target.parentElement.style.setProperty("--tall", `${target.offsetHeight}px`)));
-find(".words").forEach((words) => measure.observe(words));
-
+const measure = (words) => words.parentElement.style.setProperty("--tall", `${words.offsetHeight}px`);
+const resized = new ResizeObserver((entries) => {
+  entries.forEach(({ target }) => measure(target));
+  followSoon();
+});
 let waiting = false;
+find(".words").forEach((words) => {
+  measure(words); // at once, so that nothing jumps before the first report
+  resized.observe(words);
+});
+
 function followSoon() {
   if (waiting) return;
   waiting = true;
   requestAnimationFrame(() => {
     waiting = false;
     follow();
+    share();
     tour();
     showProgress();
   });
@@ -418,6 +471,7 @@ function showProgress() {
 }
 showProgress();
 follow(0);
+share();
 tour();
 setTimeout(() => drawing.classList.add("ready"), 100);
 

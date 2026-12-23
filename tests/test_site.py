@@ -146,6 +146,15 @@ def test_the_story_text_stays_while_the_reader_scrolls(story):
     assert hidden and not any("opacity" in rule for rule in hidden)
 
 
+def test_on_a_phone_the_drawing_and_the_text_share_one_screen(story):
+    """They were once two boxes with a line between them."""
+    text = story.read_text(encoding="utf-8").split("</style>")[0]
+    phone = text[text.index("@media (max-width: 48rem)", text.index("share one screen")) :]
+    stage = re.findall(r"\.stage \{([^}]*)\}", phone)
+    assert stage and not any("border" in rule or "background" in rule for rule in stage)
+    assert ".js .stage, .js .beats { grid-area: 1 / 1; }" in phone
+
+
 def test_the_story_is_short(story):
     """A newcomer reads one idea at a time."""
     text = re.sub(r"<noscript>.*?</noscript>", "", story.read_text(encoding="utf-8"), flags=re.DOTALL)

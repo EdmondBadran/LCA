@@ -1,7 +1,7 @@
 # Design: the website as a story
 
 Status: approved by Edmond and published on 2026-12-22. The waiting text and the guide were added at his
-request and published on 2026-12-23.
+request and published on 2026-12-23. The shared phone screen came after that and is not published yet.
 
 ## Why
 
@@ -16,8 +16,9 @@ Specialists reach the full study in one press from the first screen.
 ## What the reader sees
 
 One laptop drawing stays in view. Each short text waits beside it until the next one pushes it away. When a text reaches the middle of the
-screen, the drawing changes to match. On a wide screen the drawing is beside the text; on a phone it
-stays at the top and the text passes below. A thin line of six points shows the progress; each point can
+screen, the drawing changes to match. On a wide screen the drawing is beside the text; on a phone
+they share one screen: the drawing fills the space above the text, grows when a text has faded, and is
+gently pushed back by the next one. A thin line of six points shows the progress; each point can
 be pressed.
 
 | Step | The text says | The drawing does | Pressing it |

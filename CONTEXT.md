@@ -83,7 +83,8 @@ tests/             one file per module, plus test_studies.py for the published n
 - **Website.** `lca site` writes `index.html` (the story), `study.html` (every chart, the method and the
   sources), the reports and the tables to `site/`. Python draws every chart finished; `site.js` only
   replays them and runs the scenario chooser.
-- **Story.** One drawing stays in view, and each text waits beside it until the next pushes it away. Each part of the text has a scene, worked
+- **Story.** One drawing stays in view, and each text waits beside it until the next pushes it away.
+  On a phone the drawing fills the space above the text and grows between two texts; the two never overlap. Each part of the text has a scene, worked
   out in Python: where every slab stands and how thick it is. `story.js` moves the slabs to the scene of
   the text being read: the laptop opens when the page loads, comes apart into layers that keep their own
   colour, and a correction is a block that slides off or lands. The lines in the last scene are the first
