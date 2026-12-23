@@ -49,7 +49,9 @@ button, Escape or a press outside. On a phone it rises from the bottom.
 
 - Scrolling is never taken over: no locking, no changed speed, no forced stops.
 - Scrolling alone tells the whole story. Cards only add detail.
-- A change plays once per arrival, takes about a second, and runs backwards when scrolling up.
+- A change plays once per arrival, takes one to two and a half seconds, and can be interrupted. Scrolling up
+  leads back to the earlier drawing.
+- Every layer keeps one material and colour through the story. Text arrives once per section.
 - Everything works by keyboard and touch. Things that can be pressed look like it.
 - With reduced motion the drawing changes without movement. Without JavaScript each step shows its own
   finished picture, and the cards are ordinary text.

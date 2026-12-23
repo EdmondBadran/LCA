@@ -22,9 +22,20 @@
 
 {# One slab, seen from above at an angle. x runs to the right and y down in drawing units. #}
 {% macro faces(t, kind) %}
+<g class="m-{{ kind }}">
 <polygon class="side left" points="-119,50.4 51,122.4 51,{{ "%.1f"|format(122.4 + t) }} -119,{{ "%.1f"|format(50.4 + t) }}"/>
 <polygon class="side right" points="51,122.4 170,72 170,{{ "%.1f"|format(72 + t) }} 51,{{ "%.1f"|format(122.4 + t) }}"/>
 <g class="top" transform="matrix(1.7 .72 -1.7 .72 0 0)"><rect width="100" height="70" class="plate"/>{{ picture(kind) }}</g>
+<path class="rim" d="M-119 50.4L51 122.4L170 72"/>
+</g>
+{% endmacro %}
+
+{# The screen of the laptop, standing on the back edge of the case. story.js turns it. #}
+{% macro lid() %}
+<g class="lid m-screen" transform="matrix(1.7 .72 .411 -2.289 0 0)">
+<g class="outer" display="none"><rect width="100" height="70" rx="2" class="back"/><circle cx="50" cy="35" r="6" class="badge"/></g>
+<g class="inner" transform="matrix(1 0 0 -1 0 70)"><rect width="100" height="70" rx="2" class="plate"/>{{ picture("screen") }}</g>
+</g>
 {% endmacro %}
 
 {% macro outline(mark) %}
@@ -32,15 +43,16 @@
 {% if mark.left %}<text x="-119" y="0">{{ mark.text }}</text>{% else %}<path d="M174 72H196"/><text x="202" y="79">{% if mark.kg is defined %}<tspan class="kg">{{ mark.kg|short }}</tspan> {% endif %}{{ mark.text }}</text>{% endif %}
 {% endmacro %}
 
-{% macro label(kg, name) %}<path d="M174 0H196"/><text x="202" y="7"><tspan class="kg">{{ kg|short }}</tspan> {{ name }}</text>{% endmacro %}
+{% macro label(kg, name) %}<path d="M174 0H196"/><circle cx="196" r="4.5"/><text x="208" y="7"><tspan class="kg">{{ kg|short }}</tspan> {{ name }}</text>{% endmacro %}
 
 {# A finished drawing of one scene, for readers without JavaScript. #}
 {% macro still(scene) %}
-<svg class="scene" viewBox="0 0 550 640" aria-hidden="true">
+<svg class="scene{{ " whole" if scene.id == "meet" }}" viewBox="{{ (scene.view or [0, 0, 550, 640])|join(" ") }}" aria-hidden="true">
 {% if scene.tower %}<g transform="translate(123 {{ scene.tower.y }})">{{ faces(scene.tower.t, "sheet") }}</g>
 {% else %}{% for slab in scene.slabs|sort(attribute="y", reverse=true) %}<g transform="translate(123 {{ slab.y }})">{{ faces(slab.t, slab.picture) }}</g>
 {% endfor %}{% endif %}
+{% if scene.id == "meet" %}<g transform="translate(123 {{ scene.slabs[0].y }})">{{ lid() }}</g>{% endif %}
 {% for mark in scene.marks or [] %}<g class="mark" transform="translate(123 {{ mark.y }})">{{ outline(mark) }}</g>{% endfor %}
-{% for group in scene.labels or [] %}<g class="label" transform="translate(123 {{ "%.1f"|format(group.y + 72) }})">{{ label(group.kg, group.name) }}</g>{% endfor %}
+{% for group in scene.labels or [] %}<g class="label is-{{ group.id }}" transform="translate(123 {{ "%.1f"|format(group.y + 72) }})">{{ label(group.kg, group.name) }}</g>{% endfor %}
 </svg>
 {% endmacro %}

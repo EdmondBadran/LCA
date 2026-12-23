@@ -56,7 +56,8 @@ FIXES = (
 SCALE = 2.2  # drawing units per kg CO2e
 TOWER_SCALE = 1.3  # smaller, so that the first answer of 368 kg fits
 FLOOR = 505  # where the lowest slab ends
-THIN = 7  # a layer of the closed laptop
+THIN = 2.6  # a layer inside the laptop before it is taken apart
+RUNS_SHOWN = 150  # test runs drawn as lines, the first ones the program made
 
 
 def pieces(results: list[Result]) -> list[dict]:
@@ -123,7 +124,7 @@ def scenes(study: Study, facts: dict) -> list[dict]:
     opened = place(parts, "layer", gap=34)
     lived = place(parts, "block", gap=34)
     drawn = [
-        {"id": "meet", "slabs": closed(parts)},
+        {"id": "meet", "slabs": closed(parts), "view": [-22, 112, 362, 350]},
         {"id": "open", "slabs": opened, "group": "layer", "total": baseline,
          "labels": labels(parts, opened, "layer")},
         {"id": "life", "slabs": lived, "group": "block", "total": baseline,
@@ -136,6 +137,7 @@ def scenes(study: Study, facts: dict) -> list[dict]:
             "id": fix["id"], "slabs": opened, "total": fix["after"], "small": True,
             "tower": tower(fix["after"], TOWER_SCALE),
             "marks": [mark(fix["before"], TOWER_SCALE, "before")],
+            "chunk": chunk(fix["before"], fix["after"]),
         })
 
     options = []
@@ -150,16 +152,21 @@ def scenes(study: Study, facts: dict) -> list[dict]:
     drawn.append({
         "id": "sure", "slabs": options[0]["slabs"], "total": baseline,
         "tower": tower(baseline, SCALE),
+        "runs": [round(FLOOR - run * SCALE, 1) for run in facts["spread"].runs[:RUNS_SHOWN]],
         "marks": [mark(high, SCALE, "upper end"), mark(low, SCALE, "lower end")],
     })
     return drawn
 
 
 def closed(parts: list[dict]) -> list[dict]:
-    """The laptop before it is taken apart: every layer equally thin, whatever its footprint."""
-    slabs, y = [], FLOOR / 2 - THIN * 2
+    """The laptop before it is taken apart: every layer equally thin, whatever its footprint.
+
+    The display has no thickness here, because it stands upright as the laptop's lid.
+    """
+    slabs, y = [], 300.0
     for part in parts:
-        thickness = THIN / sum(other["layer"] == part["layer"] for other in parts)
+        alike = sum(other["layer"] == part["layer"] for other in parts)
+        thickness = 0 if part["layer"] == "display" else THIN / alike
         slabs.append({"y": round(y, 1), "t": round(thickness, 1), "picture": part["picture"]})
         y += thickness
     return slabs
@@ -194,6 +201,12 @@ def labels(parts: list[dict], slabs: list[dict], field: str) -> list[dict]:
 
 def tower(kg: float, scale: float) -> dict:
     return {"y": round(FLOOR - kg * scale, 1), "t": round(kg * scale, 1)}
+
+
+def chunk(before: float, after: float) -> dict:
+    """The piece that a correction cuts from the tower or puts on top of it."""
+    return {**tower(max(before, after), TOWER_SCALE),
+            "t": round(abs(after - before) * TOWER_SCALE, 1), "up": after > before}
 
 
 def mark(kg: float, scale: float, text: str) -> dict:

@@ -126,8 +126,15 @@ design is in [docs/STORY.md](docs/STORY.md). The old page is kept as the full st
 position (a reader could stop halfway through a change), and letting readers make the corrections in any
 order (the totals in between would be false).
 
-## Motion answers the reader, and text never slides in
+## The story has materials, weight and arriving text
 
-Decided 2026-12-21; since 2026-12-22 the story's drawing also answers to scrolling. Movement is short and shows what changed: a marker, a highlight, a count. Rejected:
+Edmond found the first version of the story plain and asked for more motion on 2026-12-22. Each layer got
+its own material and colour, which also lets the eye follow it from part to stage of life. Text arrives
+once per section, which replaces the earlier rule against it on this page only. Still rejected: endless
+loops, taking over the scroll, effects that follow the pointer, and an animation library.
+
+## Motion on the other pages answers the reader, and nothing slides in on scroll
+
+Decided 2026-12-21. Movement is short and shows what changed: a marker, a highlight, a count. Rejected:
 an animation library, section fade-ins, menus that hide on scroll and buttons that follow the pointer.
 They add weight or hide things without helping anyone read the study.

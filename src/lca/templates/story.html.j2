@@ -1,4 +1,4 @@
-{% from "pictures.html.j2" import faces, outline, label, still %}
+{% from "pictures.html.j2" import faces, lid, outline, label, still %}
 {% set drawn = {} %}{% for scene in scenes %}{% set _ = drawn.update({scene.id: scene}) %}{% endfor %}
 {% set spoken = {"freight": "Shipping is counted as weight times distance. The spreadsheet held only the distance.",
   "size": "It was entered as 600 watt-hours. A laptop this size holds about 60.",
@@ -29,12 +29,18 @@
     </ol>
     <a href="study.html">Full study</a>
   </div>
+  <i class="fill"></i>
 </nav>
 <main id="main">
 <div class="tale">
   <div class="stage">
-    <p class="readout"><strong><span id="total">{{ baseline|short }}</span> kg CO2e</strong> <span id="readout-note"></span></p>
+    <p class="readout"><strong><span id="total">{{ baseline|short }}</span> <small>kg CO2e</small></strong> <span id="delta" hidden></span> <span id="readout-note"></span></p>
     <svg id="drawing" class="scene" viewBox="0 0 550 640" role="group" aria-label="Drawing of the laptop. Use the up and down arrow keys to move between its layers.">
+      <defs><radialGradient id="soft"><stop offset="0" stop-color="#000" stop-opacity=".5"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient></defs>
+      <g id="floor" transform="translate(123 505)">
+        <path class="grid" d="{% for n in range(-2, 7) %}M{{ (n * 25 * 1.7 + 85)|round(1) }} {{ (n * 25 * 0.72 - 36)|round(1) }}l-289 122.4{% endfor %}{% for n in range(-1, 5) %}M{{ (-n * 25 * 1.7 - 85)|round(1) }} {{ (n * 25 * 0.72 - 36)|round(1) }}l340 144{% endfor %}"/>
+        <ellipse cx="25" cy="66" rx="205" ry="82" fill="url(#soft)"/>
+      </g>
       <g id="tower" class="away" transform="translate(123 0)">{{ faces(100, "sheet") }}</g>
       <g id="slabs">
       {% for part in parts|reverse %}
@@ -42,8 +48,11 @@
       <g class="slab" data-index="{{ loop.revindex0 }}" data-layer="{{ part.layer }}" data-block="{{ part.block }}" transform="translate(123 {{ slab.y }})">{{ faces(slab.t, part.picture) }}</g>
       {% endfor %}
       </g>
+      <g id="lid" transform="translate(123 0)">{{ lid() }}</g>
+      <g id="chunk" class="away">{{ faces(100, "chunk") }}</g>
+      <g id="runs"></g>
       {% for group in drawn.open.labels + drawn.life.labels %}
-      <g class="label away" data-id="{{ group.id }}" transform="translate(123 {{ group.y + 72 }})">{{ label(group.kg, group.name) }}</g>
+      <g class="label away is-{{ group.id }}" style="--i: {{ loop.index0 % 7 }}" data-id="{{ group.id }}" transform="translate(123 {{ group.y + 72 }})">{{ label(group.kg, group.name) }}</g>
       {% endfor %}
       <g class="mark away" transform="translate(123 0)">{{ outline({"kg": 0, "text": ""}) }}</g>
       <g class="mark away" transform="translate(123 0)">{{ outline({"kg": 0, "text": ""}) }}</g>
@@ -57,6 +66,7 @@
       <p>This one has a 13-inch screen and is used for four years.</p>
       <p class="actions"><a class="button" href="#open">Open the laptop</a> <a href="study.html">Skip to the full study</a></p>
       <p class="byline">A two-minute story by {{ study.info.owner }}. Scroll to follow it.</p>
+      <p class="cue js-only" aria-hidden="true"><svg viewBox="0 0 24 24" width="28" height="28"><path d="M5 9l7 7 7-7"/></svg></p>
       <noscript>{{ still(drawn.meet) }}</noscript>
     </section>
 
@@ -126,8 +136,12 @@
 <section class="ending" aria-labelledby="next">
   <h2 id="next">Where to next?</h2>
   <div class="doors">
-    <a href="study.html"><strong>See the full study</strong><span>Every chart, number, method and source behind this story.</span></a>
-    <a href="download.html"><strong>Try your own product</strong><span>Download the free program or the Excel workbook, and assess anything you like.</span></a>
+    <a href="study.html">
+      <svg viewBox="-10 -34 320 250" aria-hidden="true">{% for kind in ["box", "chips", "screen"] %}<g class="floating f{{ loop.index }}" transform="translate(123 {{ 74 - loop.index0 * 38 }})">{{ faces(16, kind) }}</g>{% endfor %}</svg>
+      <strong>See the full study</strong><span>Every chart, number, method and source behind this story.</span></a>
+    <a href="download.html">
+      <svg viewBox="-10 -34 320 250" aria-hidden="true"><g transform="translate(123 34)">{{ faces(56, "box") }}</g><g class="floating f3" transform="translate(123 -4)">{{ faces(8, "sheet") }}</g></svg>
+      <strong>Try your own product</strong><span>Download the free program or the Excel workbook, and assess anything you like.</span></a>
   </div>
   <p class="byline">This is a screening study, and nobody independent has reviewed it. <a href="report.html">Read the report</a> or <a href="https://github.com/EdmondBadran/LCA">see the code</a>.</p>
 </section>
@@ -140,6 +154,7 @@
     <h3 tabindex="-1">{{ card.name }}</h3>
     {% if card.rows %}
     <p class="amount"><strong>{{ card.kg|short }} kg CO2e</strong> {{ percent(card.kg) }} of the total</p>
+    <p class="share is-{{ card.id }}" aria-hidden="true"><i style="width: {{ "%.1f"|format(100 * card.kg / baseline) }}%"></i></p>
     <p>{{ card.text }}</p>
     <ul class="sums">
       {% for row in card.rows %}{% set result = row.result %}

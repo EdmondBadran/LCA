@@ -5,6 +5,10 @@ const still = matchMedia("(prefers-reduced-motion: reduce)");
 const phone = matchMedia("(max-width: 48rem)");
 const find = (query, inside = document) => [...inside.querySelectorAll(query)];
 const ease = (t) => (t < 0.5 ? 4 * t ** 3 : 1 - (2 - 2 * t) ** 3 / 2);
+// Arrives a touch too far and settles, like something with weight.
+const settle = (t) => 1 + 1.9 * (t - 1) ** 3 + 0.9 * (t - 1) ** 2;
+// The stretch of an animation between two moments, as its own 0 to 1.
+const during = (t, start, end) => Math.min(Math.max((t - start) / (end - start), 0), 1);
 const between = (from, to, t) => from + (to - from) * t;
 // Same rounding as short() in site.py.
 const kilos = (kg) => kg.toFixed(Math.abs(kg) >= 100 ? 0 : 1);
@@ -24,14 +28,26 @@ const notes = {
   sure: "is our best answer",
 };
 
+const lid = document.getElementById("lid");
+const chunk = document.getElementById("chunk");
+const floor = document.getElementById("floor");
+const runs = document.getElementById("runs");
+const WHOLE = [0, 0, 550, 640]; // the drawing seen in full
+const OPEN = { angle: 104, lift: 0 }; // the screen standing up
+const OFF = { angle: 180, lift: 1 }; // the screen lying on top as the first layer
+
 let current = scenes.get("meet");
 let option = 0; // the chosen "What if"
+const bottoms = (list) => list.map(({ y, t }) => ({ bottom: y + t, t }));
 // What the reader sees now, so that a new scene can start from the middle of the last one.
-const seen = {
-  slabs: current.slabs.map(({ y, t }) => ({ y, t })),
+let seen = {
+  slabs: bottoms(current.slabs),
   tower: { ...scenes.get("mistakes").tower },
   labels: new Map(),
   total: 0,
+  lid: { angle: 0, lift: 0 },
+  view: current.view,
+  chunk: { x: 0, y: 0, opacity: 0 },
 };
 for (const name of ["life", "open"]) {
   for (const { id, y } of scenes.get(name).labels) seen.labels.set(id, y);
@@ -43,31 +59,86 @@ function shape(slab, { y, t }) {
   slab.querySelector(".right").setAttribute("points", `51,122.4 170,72 170,${72 + t} 51,${122.4 + t}`);
 }
 
+// The screen turns on the back edge of the case. Lifted off, it lies flat where the first layer is.
+function turnLid({ angle, lift }) {
+  const flat = lift === 1;
+  lid.style.display = flat ? "none" : "";
+  slabs[0].querySelector(".top").style.display = flat ? "" : "none";
+  slabs[0].querySelector(".rim").style.display = flat ? "" : "none";
+  if (flat) return;
+  const turn = (angle * Math.PI) / 180;
+  const down = [-1.7 * Math.cos(turn), 0.72 * Math.cos(turn) - 2.18 * Math.sin(turn)];
+  const top = (index) => seen.slabs[index].bottom - seen.slabs[index].t;
+  lid.setAttribute("transform", `translate(${123 - 119 * lift} ${between(top(1), top(0) + 50.4, lift)})`);
+  lid.querySelector(".lid").setAttribute("transform", `matrix(1.7 0.72 ${down[0]} ${down[1]} 0 0)`);
+  const facingUs = 1.7 * down[1] - 0.72 * down[0] < 0;
+  lid.querySelector(".inner").setAttribute("display", facingUs ? "" : "none");
+  lid.querySelector(".outer").setAttribute("display", facingUs ? "none" : "");
+}
+
 let frame;
 function move(target, seconds) {
   cancelAnimationFrame(frame);
-  const from = {
-    slabs: seen.slabs.map((slab) => ({ ...slab })),
-    tower: { ...seen.tower },
-    labels: new Map(seen.labels),
-    total: seen.total,
+  const from = { ...seen, labels: new Map(seen.labels) };
+  const goal = {
+    slabs: bottoms(target.slabs),
+    lid: target.id === "meet" ? OPEN : OFF,
+    view: target.view ?? WHOLE,
   };
+  const thickness = (list) => list.reduce((sum, { t }) => sum + t, 0);
+  // Growing layers first spread out as thin sheets and then swell to the size of their footprint.
+  const growing = thickness(goal.slabs) > thickness(from.slabs) + 60;
+  const shrinking = thickness(goal.slabs) < thickness(from.slabs) - 60;
   const draw = (t) => {
-    seen.slabs = from.slabs.map((slab, index) => ({
-      y: between(slab.y, target.slabs[index].y, t),
-      t: between(slab.t, target.slabs[index].t, t),
-    }));
-    seen.slabs.forEach((slab, index) => shape(slabs[index], slab));
+    const mix = (a, b, way) => (t === 1 ? b : between(a, b, way));
+    const steady = ease(t);
+    seen = { ...seen };
+    seen.slabs = from.slabs.map((slab, index) => {
+      const wait = 0.025 * index;
+      const place = settle(during(t, wait, growing ? 0.62 + wait : 0.75 + wait));
+      const size = growing ? settle(during(t, 0.42 + wait, 0.75 + wait)) : ease(during(t, 0, shrinking ? 0.6 : 0.9));
+      return {
+        bottom: mix(slab.bottom, goal.slabs[index].bottom, place),
+        t: Math.max(mix(slab.t, goal.slabs[index].t, size), 0),
+      };
+    });
+    seen.slabs.forEach(({ bottom, t: thick }, index) => shape(slabs[index], { y: bottom - thick, t: thick }));
+    const turning = ease(during(t, 0, 0.62));
+    seen.lid = {
+      angle: mix(from.lid.angle, goal.lid.angle, turning),
+      lift: mix(from.lid.lift, goal.lid.lift, turning),
+    };
+    turnLid(seen.lid);
+    seen.view = from.view.map((value, index) => mix(value, goal.view[index], steady));
+    drawing.setAttribute("viewBox", seen.view.join(" "));
     if (target.tower) {
-      seen.tower = { y: between(from.tower.y, target.tower.y, t), t: between(from.tower.t, target.tower.t, t) };
+      seen.tower = { y: mix(from.tower.y, target.tower.y, steady), t: mix(from.tower.t, target.tower.t, steady) };
       shape(tower, seen.tower);
     }
+    const lowest = target.tower ? 505 : Math.max(...seen.slabs.map(({ bottom }) => bottom));
+    floor.setAttribute("transform", `translate(123 ${lowest})`);
+    if (target.chunk) {
+      const way = target.chunk.up ? settle(during(t, 0.1, 0.75)) : during(t, 0.22, 0.95) ** 2;
+      const rest = target.chunk.up ? { x: 0, y: 0, opacity: 1 } : { x: 210, y: 30, opacity: 0 };
+      seen.chunk = {
+        x: mix(from.chunk.x, rest.x, way),
+        y: mix(from.chunk.y, rest.y, way),
+        opacity: mix(from.chunk.opacity, rest.opacity, target.chunk.up ? during(t, 0.05, 0.3) : during(t, 0.55, 0.95)),
+      };
+      shape(chunk, target.chunk);
+      chunk.setAttribute("transform", `translate(${123 + seen.chunk.x} ${target.chunk.y + seen.chunk.y})`);
+      chunk.style.opacity = seen.chunk.opacity;
+    }
+    if (target.runs) {
+      const landed = Math.round(runs.children.length * during(t, 0.25, 1) ** 1.6);
+      [...runs.children].forEach((line, index) => { line.style.opacity = index < landed ? 0.22 : 0; });
+    }
     for (const { id, y } of target.labels ?? []) {
-      seen.labels.set(id, between(from.labels.get(id), y, t));
+      seen.labels = new Map(seen.labels).set(id, mix(from.labels.get(id), y, steady));
       labels.get(id).setAttribute("transform", `translate(123 ${seen.labels.get(id) + 72})`);
     }
     if (target.total !== undefined) {
-      seen.total = between(from.total, target.total, t);
+      seen.total = mix(from.total, target.total, steady);
       total.textContent = kilos(seen.total);
     }
   };
@@ -78,10 +149,18 @@ function move(target, seconds) {
   const start = performance.now();
   const step = (now) => {
     const t = Math.min(Math.max(now - start, 0) / (seconds * 1000), 1);
-    draw(ease(t));
+    draw(t);
     if (t < 1) frame = requestAnimationFrame(step);
   };
   frame = requestAnimationFrame(step);
+}
+
+// The test runs the program really made, as lines around the tower.
+for (const y of scenes.get("sure").runs) {
+  const line = document.createElementNS("http://www.w3.org/2000/svg", "path");
+  line.setAttribute("d", "M-119 50.4L51 122.4L170 72");
+  line.setAttribute("transform", `translate(123 ${y})`);
+  runs.append(line);
 }
 
 // Slabs higher up must be painted later. Only the order of the last few ever changes.
@@ -94,14 +173,30 @@ function stackInOrder(target) {
   if (slabs.includes(focused)) focused.focus({ preventScroll: true });
 }
 
-function show(id, seconds = 1) {
+const pace = { open: 1.7, sure: 2.6 };
+function show(id, seconds = pace[id] ?? 1.2) {
+  const last = data.scenes.indexOf(current);
   current = scenes.get(id);
+  // One correction after the other: the piece is cut off or put on. Otherwise only the size changes.
+  const next = data.scenes.indexOf(current) === last + 1;
   const chosen = id === "change" ? data.cases[option] : null;
   const target = chosen
     ? { ...current, ...current.options[option], total: chosen.climate }
     : current;
   // A tower of another scale must not shrink into view: it starts at its own height.
   if (target.tower && tower.classList.contains("away")) seen.tower = { ...target.tower };
+  if (target.chunk && next) {
+    if (!target.chunk.up) seen.tower = { ...target.tower };
+    seen.chunk = target.chunk.up ? { x: 0, y: -120, opacity: 0 } : { x: 0, y: 0, opacity: 1 };
+  } else {
+    seen.chunk = { x: 0, y: 0, opacity: 0 };
+  }
+  chunk.classList.toggle("away", !target.chunk);
+  chunk.classList.toggle("up", Boolean(target.chunk?.up));
+  chunk.style.opacity = target.chunk ? seen.chunk.opacity : 0;
+  runs.style.display = target.runs ? "" : "none";
+  drawing.classList.toggle("whole", id === "meet");
+  drawing.parentElement.classList.toggle("wrong", Boolean(target.small));
   tower.classList.toggle("away", !target.tower);
   slabs.forEach((slab) => slab.classList.toggle("away", Boolean(target.tower)));
   const named = new Map((target.labels ?? []).map((label) => [label.id, label]));
@@ -117,10 +212,21 @@ function show(id, seconds = 1) {
   total.closest("strong").classList.toggle("away", target.total === undefined);
   document.getElementById("readout-note").textContent =
     current.small && id !== "mistakes" ? "after this correction" : notes[id] ?? "";
-  drawing.dataset.small = Boolean(current.small);
+  showDelta(chosen);
   stackInOrder(target.slabs);
   makePressable();
   move(target, seconds);
+}
+
+const delta = document.getElementById("delta");
+function showDelta(chosen) {
+  const change = chosen ? chosen.climate - data.cases[0].climate : 0;
+  delta.hidden = true;
+  if (!change) return;
+  void delta.offsetWidth; // so that the next choice pops in again
+  delta.hidden = false;
+  delta.classList.toggle("more", change > 0);
+  delta.textContent = `${change > 0 ? "+" : "\u2212"}${kilos(Math.abs(change))} kg`;
 }
 
 function drawMark(mark, { y, kg, text, left }) {
@@ -158,6 +264,9 @@ function makePressable() {
     const label = current.labels?.find(({ id }) => id === key);
     first.setAttribute("aria-label", label ? `${label.name}: ${kilos(label.kg)} kg CO2e. Show details.` : "Open the laptop");
   });
+  // A slab that is no longer a button must not keep the keyboard's place.
+  const focused = document.activeElement;
+  if (slabs.includes(focused) && !focused.hasAttribute("role")) focused.blur();
   tower.classList.toggle("pressable", Boolean(current.tower) && current.id !== "mistakes");
 }
 const groupOf = (slab) => groups.find(({ members }) => members.includes(slab));
@@ -226,7 +335,7 @@ find("input[name=case]").forEach((input) => input.addEventListener("change", () 
   const change = option === 0 ? "" : ` ${kilos(Math.abs(less))} kg ${less > 0 ? "less" : "more"}.`;
   document.getElementById("case-text").textContent = chosen.description + change;
   document.getElementById("case-spoken").textContent = `${chosen.name}: ${kilos(chosen.climate)} kg CO2e.${change}`;
-  show("change", 0.7);
+  show("change", 0.8);
 }));
 
 // The last part of the text whose top has passed one line of the screen decides the scene. On a phone
@@ -246,7 +355,7 @@ function follow(seconds) {
   const line = innerHeight * (phone.matches ? 0.72 : 0.55);
   const passed = beats.filter((beat) => beat.getBoundingClientRect().top < line);
   const { id } = passed.at(-1) ?? beats[0];
-  if (id === current.id && seconds) return;
+  if (id === current.id && seconds !== 0) return;
   show(id, seconds);
   mark(id);
 }
@@ -256,10 +365,34 @@ function followSoon() {
   waiting = true;
   requestAnimationFrame(() => {
     waiting = false;
-    follow(1);
+    follow();
+    showProgress();
   });
 }
 addEventListener("scroll", followSoon, { passive: true });
 addEventListener("resize", followSoon);
+const fill = document.querySelector(".path .fill");
+function showProgress() {
+  const end = document.querySelector(".ending").offsetTop - innerHeight * 0.55;
+  fill.style.transform = `scaleX(${Math.min(Math.max(scrollY / end, 0), 1)})`;
+}
+showProgress();
 follow(0);
 setTimeout(() => drawing.classList.add("ready"), 100);
+
+if (!still.matches) {
+  // Text that is not on the screen yet will arrive with a short movement.
+  const arrivals = new IntersectionObserver((entries) => entries.forEach((entry) => {
+    if (!entry.isIntersecting) return;
+    entry.target.classList.add("seen");
+    arrivals.unobserve(entry.target);
+  }), { rootMargin: "0px 0px -22% 0px" });
+  [...beats, document.querySelector(".ending")].forEach((part) => arrivals.observe(part));
+  document.documentElement.classList.add("moving");
+  if (current.id === "meet") {
+    // The laptop opens as a greeting.
+    seen.lid = { angle: 0, lift: 0 };
+    turnLid(seen.lid);
+    setTimeout(() => { if (current.id === "meet") move(current, 1.9); }, 350);
+  }
+}
