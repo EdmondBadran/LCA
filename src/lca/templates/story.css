@@ -11,17 +11,7 @@
 .path a:focus-visible { outline-offset: -3px; }
 
 .scene { display: block; overflow: visible; }
-.plate { fill: var(--plate); stroke: var(--edge); stroke-width: .6; }
-.side.left { fill: var(--blue); }
-.side.right { fill: var(--blue-deep); }
-.dark { fill: var(--dark); }
-.board { fill: var(--pale); }
-.glow { fill: var(--blue); }
-.faint { fill: var(--edge); }
-.line { fill: none; stroke: var(--edge); stroke-width: 1.4; }
-.label path { stroke: var(--soft); }
 .scene text { fill: var(--ink); font-size: 20px; }
-.kg { font-weight: 700; }
 .mark path { fill: none; stroke: var(--magenta); stroke-width: 2; stroke-dasharray: 6 5; }
 .mark text { fill: var(--ink); paint-order: stroke; stroke: var(--metal); stroke-width: 5px; stroke-linejoin: round; }
 

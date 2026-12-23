@@ -141,3 +141,13 @@ def test_the_story_is_short(story):
     for beat in re.findall(r'<section class="beat.*?</section>', text, re.DOTALL):
         said = re.sub(r"<fieldset.*?</fieldset>|<h[12]>.*?</h[12]>|<[^>]+>", " ", beat, flags=re.DOTALL)
         assert len(said.split()) <= 55, said
+
+
+@pytest.mark.parametrize("name", ["index.html", "study.html", "download.html"])
+def test_every_drawn_shape_has_a_colour(story, name):
+    """A shape without a style is black. The download page once lost its colours this way."""
+    text = (story.parent / name).read_text(encoding="utf-8")
+    styles = text.split("</style>")[0]
+    shapes = re.findall(r'<(?:rect|polygon|circle)[^>]*class="([^"]+)"', text)
+    for shape in set(shapes):
+        assert any(re.search(rf"\.{word}\b[^{{]*{{[^}}]*fill:", styles) for word in shape.split()), shape

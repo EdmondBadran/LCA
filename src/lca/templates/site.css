@@ -49,6 +49,18 @@ button:hover, .button:hover { border-color: var(--blue); background: var(--blue)
 .marker { position: absolute; left: 0; bottom: 0; width: 100px; height: 4px; background: var(--blue); transform-origin: left; transition: transform .3s var(--glide); }
 
 .intro { padding-top: 2rem; }
+
+/* Slabs seen at an angle, in the story and on the download page. */
+.plate { fill: var(--plate); stroke: var(--edge); stroke-width: .6; }
+.side.left { fill: var(--blue); }
+.side.right { fill: var(--blue-deep); }
+.dark { fill: var(--dark); }
+.board { fill: var(--pale); }
+.glow { fill: var(--blue); }
+.faint { fill: var(--edge); }
+.line { fill: none; stroke: var(--edge); stroke-width: 1.4; }
+.label path { stroke: var(--soft); }
+.label text { fill: var(--ink); font-size: 20px; }
 .kg { font-weight: 700; }
 
 .fall, .bar { display: grid; grid-template-columns: 13rem minmax(0, 1fr) 5.5rem; gap: 1rem; align-items: center; padding: .3rem 0; }
