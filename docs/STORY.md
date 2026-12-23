@@ -1,6 +1,6 @@
 # Design: the website as a story
 
-Status: approved by Edmond on 2026-12-22 and built on the branch `story-page`. Not published yet.
+Status: approved by Edmond and published on 2026-12-22.
 
 ## Why
 
