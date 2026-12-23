@@ -1,7 +1,7 @@
 # Design: the website as a story
 
-Status: approved by Edmond and published on 2026-12-22. The waiting text and the guide were added later that
-day at his request and are not published yet.
+Status: approved by Edmond and published on 2026-12-22. The waiting text and the guide were added at his
+request and published on 2026-12-23.
 
 ## Why
 
