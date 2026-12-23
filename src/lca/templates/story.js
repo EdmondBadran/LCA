@@ -240,6 +240,7 @@ function drawMark(mark, { y, kg, text, left }) {
 
 // Pressing: in some scenes the slabs are buttons, one for each layer or stage of life.
 let groups = []; // from top to bottom: { key, members }
+let toured = null; // the group the scroll has reached
 function makePressable() {
   const field = current.id === "meet" ? "layer" : current.group;
   const byKey = new Map();
@@ -251,6 +252,7 @@ function makePressable() {
     });
   }
   groups = [...byKey].map(([key, members]) => ({ key, members }));
+  toured = null;
   slabs.forEach((slab) => {
     slab.classList.remove("picked");
     slab.classList.toggle("pressable", Boolean(field));
@@ -280,9 +282,9 @@ function press(slab) {
 }
 slabs.forEach((slab) => {
   slab.addEventListener("pointerenter", () => light(groupOf(slab)));
-  slab.addEventListener("pointerleave", () => light(null));
+  slab.addEventListener("pointerleave", () => light(toured));
   slab.addEventListener("focus", () => light(groupOf(slab)));
-  slab.addEventListener("blur", () => light(null));
+  slab.addEventListener("blur", () => light(toured));
   slab.addEventListener("click", () => press(slab));
   slab.addEventListener("keydown", (event) => {
     if (event.key === "Enter" || event.key === " ") {
@@ -317,8 +319,18 @@ function openCard(id, from) {
   card.showModal();
   card.scrollTop = 0;
 }
-find("[data-card]").forEach((button) =>
-  button.addEventListener("click", () => openCard(button.dataset.card, button)));
+find("[data-card]").forEach((button) => {
+  // Words in the text are tied to the drawing: pointing at one slides its layer out.
+  const point = () => light(groups.find(({ key }) => key === button.dataset.card) ?? toured);
+  button.addEventListener("pointerenter", point);
+  button.addEventListener("focus", point);
+  button.addEventListener("pointerleave", () => light(toured));
+  button.addEventListener("blur", () => light(toured));
+  button.addEventListener("click", (event) => {
+    event.preventDefault();
+    openCard(button.dataset.card, button);
+  });
+});
 card.querySelector(".close").addEventListener("click", () => card.close());
 card.addEventListener("click", (event) => {
   const { left, right, top, bottom } = card.getBoundingClientRect();
@@ -359,6 +371,33 @@ function follow(seconds) {
   show(id, seconds);
   mark(id);
 }
+// While the text waits, scrolling goes through the layers from top to bottom.
+function tour() {
+  const beat = document.getElementById(current.id);
+  const guide = beat.querySelector(".tour");
+  if (!guide) return;
+  const words = beat.querySelector(".words");
+  const { paddingTop, paddingBottom } = getComputedStyle(beat);
+  const room = beat.clientHeight - parseFloat(paddingTop) - parseFloat(paddingBottom) - words.offsetHeight;
+  const moved = words.getBoundingClientRect().top - beat.getBoundingClientRect().top - parseFloat(paddingTop);
+  const place = Math.floor((moved / Math.max(room, 1)) * groups.length);
+  const reached = groups[Math.min(Math.max(place, 0), groups.length - 1)];
+  if (reached === toured) return;
+  toured = reached;
+  light(toured);
+  const { name, kg } = current.labels.find(({ id }) => id === toured.key);
+  const part = (100 * kg) / current.labels.reduce((sum, label) => sum + label.kg, 0);
+  guide.dataset.card = toured.key;
+  guide.className = `tour is-${toured.key}`;
+  guide.querySelector(".what").innerHTML = "<strong></strong> <span></span>";
+  guide.querySelector("strong").textContent = name;
+  guide.querySelector(".what span").textContent = `${kilos(kg)} kg, ${part.toFixed(0)}%. See why`;
+  guide.querySelector("i").style.width = `${part}%`;
+}
+const measure = new ResizeObserver((entries) => entries.forEach(({ target }) =>
+  target.parentElement.style.setProperty("--tall", `${target.offsetHeight}px`)));
+find(".words").forEach((words) => measure.observe(words));
+
 let waiting = false;
 function followSoon() {
   if (waiting) return;
@@ -366,6 +405,7 @@ function followSoon() {
   requestAnimationFrame(() => {
     waiting = false;
     follow();
+    tour();
     showProgress();
   });
 }
@@ -378,6 +418,7 @@ function showProgress() {
 }
 showProgress();
 follow(0);
+tour();
 setTimeout(() => drawing.classList.add("ready"), 100);
 
 if (!still.matches) {

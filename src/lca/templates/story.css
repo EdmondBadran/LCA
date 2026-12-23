@@ -91,8 +91,23 @@ html:not(.js) .path .fill { display: none; }
 #drawing:not(.ready) * { transition: none; }
 
 .beat { padding: 3rem 0; }
-.js .beat { min-height: 92vh; display: flex; flex-direction: column; justify-content: center; }
-.js .beat.fix { min-height: 78vh; }
+.js .beat { min-height: 105vh; }
+.js .beat.fix { min-height: 95vh; }
+/* The text waits beside the drawing until the next text pushes it away, so there is always something to
+   read. Text taller than the screen moves up until its end can be read. story.js measures --tall. */
+.js { --screen: 100vh; --above: 3rem; }
+@supports (height: 100svh) { .js { --screen: 100svh; } }
+.js .words { position: sticky; top: min((var(--screen) + var(--above) - var(--tall, 24rem)) / 2, var(--screen) - var(--tall, 24rem) - 1rem); }
+/* The last text leaves together with the drawing. */
+.js .beat:last-child { padding-bottom: max(3rem, (var(--screen) - var(--above) - var(--tall, 24rem)) / 2); }
+/* Here the scroll goes through the layers one by one. */
+.js #open { min-height: 250vh; }
+.js #life { min-height: 200vh; }
+.words p a[data-card] { text-decoration-color: var(--own); text-decoration-thickness: 3px; }
+.tour { display: grid; gap: .5rem; width: 100%; max-width: 32rem; text-align: left; border-color: var(--edge); border-left: 6px solid var(--own); transition: border-color .3s; }
+.tour .what { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 1rem; }
+.tour .share { display: block; margin: 0; }
+.tour .share i { transition: width .45s var(--glide), background .3s; }
 .beat p { font-size: 1.2rem; margin: 0 0 1rem; max-width: 32rem; }
 .beat h1 { font-size: clamp(2.4rem, 4.3vw, 3.7rem); }
 .beat h2 { font-size: clamp(2rem, 3.8vw, 3.1rem); }
@@ -106,12 +121,12 @@ html:not(.js) .path .fill { display: none; }
 .cue svg { fill: none; stroke: var(--soft); stroke-width: 2.4; animation: nod 1.4s 1.6s 4 ease-in-out; }
 @keyframes nod { 50% { transform: translateY(9px); } }
 @keyframes pop { from { opacity: 0; transform: scale(.6); } }
-/* Text arrives once, line by line, when its part of the story does. */
-.moving .beat > *, .moving .ending > * { transition: opacity .55s, transform .65s var(--glide); }
-.moving .beat:not(.seen) > *, .moving .ending:not(.seen) > * { opacity: 0; transform: translateY(26px); }
-.moving .seen > :nth-child(2) { transition-delay: 70ms; }
-.moving .seen > :nth-child(3) { transition-delay: 140ms; }
-.moving .seen > :nth-child(n+4) { transition-delay: 210ms; }
+/* Text settles once, line by line, when its part of the story arrives. It is never invisible. */
+.moving .words > *, .moving .ending > * { transition: transform .65s var(--glide); }
+.moving .beat:not(.seen) .words > *, .moving .ending:not(.seen) > * { transform: translateY(26px); }
+.moving .seen .words > :nth-child(2) { transition-delay: 70ms; }
+.moving .seen .words > :nth-child(3) { transition-delay: 140ms; }
+.moving .seen .words > :nth-child(n+4) { transition-delay: 210ms; }
 html:not(.js) .js-only { display: none; }
 html:not(.js) .beat .scene { max-width: 26rem; }
 
@@ -167,7 +182,7 @@ dialog[open]::backdrop { animation: dim .28s; }
 /* On a phone the drawing stays on top and the text passes underneath it. */
 @media (max-width: 48rem) {
   .js .tale { display: block; }
-  .js .stage { top: 2.9rem; height: 46vh; height: 46svh; z-index: 2; background: var(--metal); margin: 0 -1.25rem; padding: .5rem 1.25rem; border-bottom: 1px solid var(--edge); }
+  .js .stage { top: 2.9rem; height: 43vh; height: 43svh; z-index: 2; background: var(--metal); margin: 0 -1.25rem; padding: .5rem 1.25rem; border-bottom: 1px solid var(--edge); }
   .readout { min-height: 2.1rem; margin: 0; font-size: .95rem; }
   .readout strong { font-size: 2.1rem; }
   #delta { font-size: 1rem; padding: .3rem .55rem; }
@@ -175,12 +190,17 @@ dialog[open]::backdrop { animation: dim .28s; }
   .doors a { grid-template-columns: 5.5rem minmax(0, 1fr); padding: 1.25rem; }
   #drawing { flex: 1 1 0; }
   .scene text { font-size: 27px; }
-  .js .beat { min-height: 62vh; padding: 2rem 0; scroll-margin-top: 48vh; justify-content: flex-start; }
-  .js .beat.fix { min-height: 58vh; }
-  .beat p { font-size: 1.1rem; }
+  .js .beat { min-height: 85vh; padding: 1.5rem 0; scroll-margin-top: 46vh; }
+  .js .beat.fix { min-height: 75vh; }
+  .js .beat:last-child { padding-bottom: 1.5rem; }
+  .js .words { top: min(2.9rem + .43 * var(--screen) + 1rem, var(--screen) - var(--tall, 24rem) - 1rem); }
+  .js #open { min-height: 230vh; }
+  .js #life { min-height: 185vh; }
+  .beat p { font-size: 1.1rem; line-height: 1.5; margin-bottom: .75rem; }
   .doors { grid-template-columns: minmax(0, 1fr); }
   dialog { width: 100%; max-width: 100%; max-height: 82vh; margin: auto 0 0; border-radius: 12px 12px 0 0; }
 }
 @media (prefers-reduced-motion: reduce) {
   *, dialog[open], dialog[open]::backdrop { animation: none !important; }
+  .slab, .tour, .tour .share i { transition: none; }
 }

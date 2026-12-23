@@ -129,10 +129,21 @@ def test_the_story_has_a_scene_for_every_part_and_a_card_for_every_button(story)
     assert [scene["id"] for scene in sent["scenes"]] == beats
     buttons = re.findall(r'data-card="(\w+)"', text)
     layers = re.findall(r'data-(?:layer|block)="(\w+)"', text)
-    assert len(buttons) == 5
+    assert len(buttons) == 5 + 3 + 2  # buttons, words in the text, guides through the layers
     assert all(f'id="card-{name}"' in text for name in buttons + layers)
     # Without JavaScript every part shows its own finished drawing.
     assert text.count("<noscript><svg") + text.count("<noscript>\n<svg") == len(beats)
+
+
+def test_the_story_text_stays_while_the_reader_scrolls(story):
+    """The text once slid away and faded while the drawing stayed."""
+    text = story.read_text(encoding="utf-8")
+    beats = re.findall(r'<section class="beat.*?</section>', text, re.DOTALL)
+    assert all('<div class="words">' in beat for beat in beats)
+    assert re.search(r"\.js \.words \{ position: sticky;", text)
+    styles = text.split("</style>")[0].split("<style>")[1]
+    hidden = [rule for rule in re.findall(r"[^{}]+\{[^{}]*\}", styles) if ":not(.seen)" in rule]
+    assert hidden and not any("opacity" in rule for rule in hidden)
 
 
 def test_the_story_is_short(story):

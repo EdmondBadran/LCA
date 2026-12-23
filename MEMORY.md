@@ -129,9 +129,16 @@ order (the totals in between would be false).
 ## The story has materials, weight and arriving text
 
 Edmond found the first version of the story plain and asked for more motion on 2026-12-22. Each layer got
-its own material and colour, which also lets the eye follow it from part to stage of life. Text arrives
+its own material and colour, which also lets the eye follow it from part to stage of life. Text settles
 once per section, which replaces the earlier rule against it on this page only. Still rejected: endless
 loops, taking over the scroll, effects that follow the pointer, and an animation library.
+
+## The story text waits for the reader
+
+Edmond found that the text disappeared as he scrolled, on 2026-12-22. The text now holds still beside the
+drawing and the scroll goes through the layers instead. This makes the page about half as long again.
+Rejected: fading texts in and out in one place, because a reader who scrolls quickly sees none of them, and
+locking the scroll.
 
 ## Motion on the other pages answers the reader, and nothing slides in on scroll
 

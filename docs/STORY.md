@@ -1,6 +1,7 @@
 # Design: the website as a story
 
-Status: approved by Edmond and published on 2026-12-22.
+Status: approved by Edmond and published on 2026-12-22. The waiting text and the guide were added later that
+day at his request and are not published yet.
 
 ## Why
 
@@ -14,7 +15,7 @@ Specialists reach the full study in one press from the first screen.
 
 ## What the reader sees
 
-One laptop drawing stays in view while short texts scroll past it. When a text reaches the middle of the
+One laptop drawing stays in view. Each short text waits beside it until the next one pushes it away. When a text reaches the middle of the
 screen, the drawing changes to match. On a wide screen the drawing is beside the text; on a phone it
 stays at the top and the text passes below. A thin line of six points shows the progress; each point can
 be pressed.
@@ -51,7 +52,9 @@ button, Escape or a press outside. On a phone it rises from the bottom.
 - Scrolling alone tells the whole story. Cards only add detail.
 - A change plays once per arrival, takes one to two and a half seconds, and can be interrupted. Scrolling up
   leads back to the earlier drawing.
-- Every layer keeps one material and colour through the story. Text arrives once per section.
+- Every layer keeps one material and colour through the story. Text is never invisible.
+- In "Its parts" and "Its life" the scroll goes through the layers one by one, and a guide under the text
+  names the layer it has reached. Coloured words in the text slide their layer out and open its card.
 - Everything works by keyboard and touch. Things that can be pressed look like it.
 - With reduced motion the drawing changes without movement. Without JavaScript each step shows its own
   finished picture, and the cards are ordinary text.

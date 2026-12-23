@@ -61,6 +61,7 @@
 
   <div class="beats">
     <section class="beat" id="meet">
+      <div class="words">
       <h1>How much climate pollution does one laptop cause?</h1>
       <p>We measure it in <strong>kg CO2e</strong>: all greenhouse gases, counted as the amount of CO2 that warms the climate as much.</p>
       <p>This one has a 13-inch screen and is used for four years.</p>
@@ -68,44 +69,56 @@
       <p class="byline">A two-minute story by {{ study.info.owner }}. Scroll to follow it.</p>
       <p class="cue js-only" aria-hidden="true"><svg viewBox="0 0 24 24" width="28" height="28"><path d="M5 9l7 7 7-7"/></svg></p>
       <noscript>{{ still(drawn.meet) }}</noscript>
+      </div>
     </section>
 
     <section class="beat" id="open">
+      <div class="words">
       <h2>Every part has a footprint</h2>
       <p>The thicker the layer, the more climate pollution it causes. Together they make <strong>{{ baseline|short }} kg CO2e</strong>.</p>
-      <p>The display, the chips and the boards are more than half of it.</p>
-      <p class="hint js-only">Press a layer to see why.</p>
+      <p>The <a href="#card-display" data-card="display" class="is-display">display</a>, the <a href="#card-chips" data-card="chips" class="is-chips">chips and the boards</a> are more than half of it.</p>
+      <p class="hint js-only">Scroll through the layers, or press one.</p>
+      <button type="button" class="tour js-only" data-card="display"><span class="what"></span><span class="share" aria-hidden="true"><i></i></span></button>
       <noscript>{{ still(drawn.open) }}</noscript>
+      </div>
     </section>
 
     <section class="beat" id="life">
+      <div class="words">
       {% set after = stages["Use"] + stages["End-of-Life"] %}
       <h2>Most of it happens before you switch it on</h2>
       <p>The same layers, sorted by when they happen. Making and shipping the laptop is <strong>{{ percent(baseline - after) }}</strong> of the total.</p>
-      <p>Four years of charging is only {{ percent(stages["Use"]) }}.</p>
-      <p class="hint js-only">Press a stage of its life to see what is in it.</p>
+      <p>Four years of <a href="#card-use" data-card="use" class="is-use">charging</a> is only {{ percent(stages["Use"]) }}.</p>
+      <p class="hint js-only">Scroll through its life, or press a stage.</p>
+      <button type="button" class="tour js-only" data-card="making"><span class="what"></span><span class="share" aria-hidden="true"><i></i></span></button>
       <noscript>{{ still(drawn.life) }}</noscript>
+      </div>
     </section>
 
     <section class="beat" id="mistakes">
+      <div class="words">
       <h2>But the first answer was {{ original_total|short }} kg</h2>
       <p>This study began as an Excel spreadsheet. Its answer was almost three times too high.</p>
       <p>Four groups of corrections put it right. Scroll to make them, one at a time.</p>
       <noscript>{{ still(drawn.mistakes) }}</noscript>
+      </div>
     </section>
 
     {% for fix in fixes %}
     <section class="beat fix" id="{{ fix.id }}">
+      <div class="words">
       <p class="count">Correction {{ loop.index }} of {{ fixes|length }}</p>
       <h2>{{ fix.name }}</h2>
       <p class="effect {{ "up" if fix.effect > 0 else "down" }}">{{ fix.effect|signed }} kg</p>
       <p>{{ spoken[fix.id] }}</p>
       <p class="actions js-only"><button type="button" data-card="{{ fix.id }}">See what changed</button></p>
       <noscript>{{ still(drawn[fix.id]) }}</noscript>
+      </div>
     </section>
     {% endfor %}
 
     <section class="beat" id="change">
+      <div class="words">
       <h2>What would help most?</h2>
       <p>Keeping the laptop longer beats a cleaner material. Try it: every option covers the same four years of use.</p>
       <fieldset class="js-only">
@@ -121,14 +134,17 @@
       <noscript>{{ still(drawn.change) }}
         <ul>{% for case in cases %}<li>{{ case.name }}: {{ case.climate|short }} kg CO2e</li>{% endfor %}</ul>
       </noscript>
+      </div>
     </section>
 
     <section class="beat" id="sure">
+      <div class="words">
       <h2>How sure is {{ baseline|short }}?</h2>
       <p>Nobody knows every number exactly. So the program worked out the answer {{ "{:,}".format(runs) }} times, each time with slightly different ones.</p>
       <p>95% of the answers lie between <strong>{{ spread.low|short }} and {{ spread.high|short }} kg</strong>. Some small parts are not counted, so the truth is more likely higher than lower.</p>
       <p class="actions"><button type="button" class="js-only" data-card="sure">How the test works</button></p>
       <noscript>{{ still(drawn.sure) }}</noscript>
+      </div>
     </section>
   </div>
 </div>

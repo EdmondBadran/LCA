@@ -83,11 +83,13 @@ tests/             one file per module, plus test_studies.py for the published n
 - **Website.** `lca site` writes `index.html` (the story), `study.html` (every chart, the method and the
   sources), the reports and the tables to `site/`. Python draws every chart finished; `site.js` only
   replays them and runs the scenario chooser.
-- **Story.** One drawing stays in view while the text scrolls. Each part of the text has a scene, worked
+- **Story.** One drawing stays in view, and each text waits beside it until the next pushes it away. Each part of the text has a scene, worked
   out in Python: where every slab stands and how thick it is. `story.js` moves the slabs to the scene of
   the text being read: the laptop opens when the page loads, comes apart into layers that keep their own
   colour, and a correction is a block that slides off or lands. The lines in the last scene are the first
-  150 test runs the program made. Pressing a slab or a correction opens a card with the sum and its sources. The
+  150 test runs the program made. In two parts
+  the scroll also goes through the layers one by one, and a guide under the text names the one it has
+  reached. Pressing a slab, a coloured word, the guide or a correction opens a card with the sum and its sources. The
   corrections are drawn at a smaller scale, and only in the order of `changes.csv`. With reduced motion the
   drawing changes without moving; without JavaScript each part shows its own drawing and the cards are
   text at the end. The drawing needs the laptop's part names and correction steps, so other products get
