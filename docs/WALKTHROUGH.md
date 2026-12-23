@@ -116,7 +116,7 @@ categories, and an outside review.
 
 | To see | Open |
 |---|---|
-| The animated version | [The website](https://edmondbadran.github.io/LCA/) |
+| The two-minute story | [The website](https://edmondbadran.github.io/LCA/) |
 | Every number, source and gap | [The report](https://edmondbadran.github.io/LCA/report.html) |
 | The inventory and factors | [studies/laptop](../studies/laptop) |
 | The corrections and their reasons | [changes.csv](../studies/laptop/changes.csv) |

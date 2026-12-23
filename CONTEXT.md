@@ -27,7 +27,8 @@ src/lca/
   library/         86 sourced factors for any product, and the kettle example
   form.py          the program's form: to a study, to files, and back
   app.py           the program's local web server (templates/app.html.j2, app.css, app.js)
-  site.py          the website and its download page (templates/site.*, download.*)
+  site.py          the website: story, full study and download page (templates/site.*, download.*)
+  story.py         the story's scenes and cards (templates/story.*, pictures.html.j2)
   cli.py           app, run, excel, report, site, import, suppliers
 studies/laptop     the main study
 studies/bottle, studies/tire     smaller examples
@@ -75,14 +76,20 @@ tests/             one file per module, plus test_studies.py for the published n
 - **Program download.** `lca site` packs `lca-program.zip` from a fixed list, without the studies.
   `docs/PROGRAM.md` becomes its README. `start.bat` and `start.sh` install it in its own folder and run
   the code of that folder, so a newer version can be unzipped over an older one.
-- **Moving around the pages.** The website has a bar of section links that marks the section being read.
-  The layers of the opening drawing answer to the pointer, a tap and the arrow keys. In the program, a
+- **Moving around the pages.** The story and the full study each have a bar of links that marks the part
+  being read. In the program, a
   removed part, scenario or check can be put back with Undo, the browser's Back button returns to the
   previous phase, and the plate of the part being edited lights up.
-- **Website.** `lca site` writes `index.html`, the reports and the tables to `site/`. Python draws every
-  chart finished; `site.js` only replays them and runs the scenario chooser. Without JavaScript or with
-  reduced motion the page shows the finished charts. The opening drawing needs the laptop's part names,
-  so other products get an error. Supplier scores are not on it.
+- **Website.** `lca site` writes `index.html` (the story), `study.html` (every chart, the method and the
+  sources), the reports and the tables to `site/`. Python draws every chart finished; `site.js` only
+  replays them and runs the scenario chooser.
+- **Story.** One drawing stays in view while the text scrolls. Each part of the text has a scene, worked
+  out in Python: where every slab stands and how thick it is. `story.js` moves the slabs to the scene of
+  the text being read. Pressing a slab or a correction opens a card with the sum and its sources. The
+  corrections are drawn at a smaller scale, and only in the order of `changes.csv`. With reduced motion the
+  drawing changes without moving; without JavaScript each part shows its own drawing and the cards are
+  text at the end. The drawing needs the laptop's part names and correction steps, so other products get
+  an error. Supplier scores are not on it.
 - **Scenarios** need different names and may change each line once, because Excel looks both up by name.
 - **Unknown keys** in `scenarios.yaml` are errors, so a typo cannot pass as "no change".
 - **Exports.** Text starting with `=`, `+`, `-` or `@` gets a leading apostrophe.

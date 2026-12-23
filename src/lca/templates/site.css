@@ -48,25 +48,7 @@ button:hover, .button:hover { border-color: var(--blue); background: var(--blue)
 .contents a:focus-visible { outline-offset: -3px; }
 .marker { position: absolute; left: 0; bottom: 0; width: 100px; height: 4px; background: var(--blue); transform-origin: left; transition: transform .3s var(--glide); }
 
-.opening { display: grid; grid-template-columns: minmax(0, 1.16fr) minmax(0, 1fr); gap: 2rem 2.5rem; align-items: center; padding: 3.5rem 0 0; }
-#laptop { overflow: visible; display: block; width: 100%; max-height: 82vh; }
-.plate { fill: var(--plate); stroke: var(--edge); stroke-width: .6; }
-.side.left { fill: var(--blue); }
-.side.right { fill: var(--blue-deep); }
-.dark { fill: var(--dark); }
-.board { fill: var(--pale); }
-.glow { fill: var(--blue); }
-.faint { fill: var(--edge); }
-.line { fill: none; stroke: var(--edge); stroke-width: 1.4; }
-.label path { stroke: var(--soft); }
-.label text { fill: var(--ink); font-size: 20px; }
-/* Pointing at a layer lifts everything above it, so its top can be seen. */
-.explored .layer { cursor: pointer; outline: 0; transition: translate .35s var(--glide); }
-.explored .above { translate: 0 -34px; }
-.explored .picked .plate { stroke: var(--ink); stroke-width: 1.6; }
-.explored .picked:focus-visible .plate { stroke: var(--magenta); stroke-width: 3; }
-.explored.busy .layer:not(.picked) text { fill: var(--soft); }
-.explored .label text { transition: fill .2s; }
+.intro { padding-top: 2rem; }
 .kg { font-weight: 700; }
 
 .fall, .bar { display: grid; grid-template-columns: 13rem minmax(0, 1fr) 5.5rem; gap: 1rem; align-items: center; padding: .3rem 0; }
@@ -142,7 +124,7 @@ th, td { text-align: left; padding: .4rem 1rem .4rem 0; border-bottom: 1px solid
 footer { margin-top: 5rem; padding-bottom: 3rem; color: var(--soft); font-size: .9rem; }
 
 @media (max-width: 52rem) {
-  .opening, .chooser { grid-template-columns: minmax(0, 1fr); }
+  .chooser { grid-template-columns: minmax(0, 1fr); }
   .phases { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media (max-width: 40rem) {

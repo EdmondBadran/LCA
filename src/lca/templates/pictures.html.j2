@@ -1,0 +1,46 @@
+{% macro picture(kind) %}
+{% if kind == "screen" %}
+<rect x="4" y="4" width="92" height="62" rx="2" class="dark"/><rect x="14" y="16" width="10" height="42" class="glow"/><rect x="30" y="34" width="10" height="24" class="glow"/><rect x="46" y="40" width="10" height="18" class="glow"/><rect x="62" y="30" width="10" height="28" class="glow"/><rect x="78" y="42" width="10" height="16" class="glow"/>
+{% elif kind == "keys" %}
+{% for row in range(5) %}{% for key in range(12) %}<rect x="{{ 5 + key * 7.6 }}" y="{{ 5 + row * 7.6 }}" width="6" height="6" rx="1" class="dark"/>{% endfor %}{% endfor %}
+<rect x="32" y="46" width="36" height="20" rx="2" class="faint"/>
+{% elif kind == "chips" %}
+<rect x="6" y="6" width="88" height="58" rx="2" class="board"/><rect x="36" y="18" width="24" height="24" rx="1" class="dark"/><rect x="42" y="24" width="12" height="12" class="glow"/>
+<rect x="68" y="14" width="18" height="8" class="dark"/><rect x="68" y="26" width="18" height="8" class="dark"/><rect x="68" y="38" width="18" height="8" class="dark"/><rect x="14" y="14" width="12" height="16" class="dark"/><rect x="14" y="48" width="34" height="8" class="dark"/>
+{% elif kind == "cells" %}
+{% for cell in range(4) %}<rect x="{{ 6 + cell * 22.5 }}" y="8" width="20" height="54" rx="2" class="dark"/>{% endfor %}
+{% elif kind == "case" %}
+<rect x="6" y="6" width="88" height="58" rx="5" class="line"/><circle cx="14" cy="14" r="2" class="dark"/><circle cx="86" cy="14" r="2" class="dark"/><circle cx="14" cy="56" r="2" class="dark"/><circle cx="86" cy="56" r="2" class="dark"/>
+{% elif kind == "plug" %}
+<path d="M54 8L34 38H48L44 62L66 30H52z" class="glow"/>
+{% elif kind == "sheet" %}
+<path d="M4 16H96M4 29H96M4 42H96M4 55H96M30 4V66M64 4V66" class="line"/>
+{% else %}
+<path d="M0 35H100M50 0V70" class="line"/>
+{% endif %}
+{% endmacro %}
+
+{# One slab, seen from above at an angle. x runs to the right and y down in drawing units. #}
+{% macro faces(t, kind) %}
+<polygon class="side left" points="-119,50.4 51,122.4 51,{{ "%.1f"|format(122.4 + t) }} -119,{{ "%.1f"|format(50.4 + t) }}"/>
+<polygon class="side right" points="51,122.4 170,72 170,{{ "%.1f"|format(72 + t) }} 51,{{ "%.1f"|format(122.4 + t) }}"/>
+<g class="top" transform="matrix(1.7 .72 -1.7 .72 0 0)"><rect width="100" height="70" class="plate"/>{{ picture(kind) }}</g>
+{% endmacro %}
+
+{% macro outline(mark) %}
+<path d="M0 0L170 72L51 122.4L-119 50.4z"/>
+{% if mark.left %}<text x="-119" y="0">{{ mark.text }}</text>{% else %}<path d="M174 72H196"/><text x="202" y="79">{% if mark.kg is defined %}<tspan class="kg">{{ mark.kg|short }}</tspan> {% endif %}{{ mark.text }}</text>{% endif %}
+{% endmacro %}
+
+{% macro label(kg, name) %}<path d="M174 0H196"/><text x="202" y="7"><tspan class="kg">{{ kg|short }}</tspan> {{ name }}</text>{% endmacro %}
+
+{# A finished drawing of one scene, for readers without JavaScript. #}
+{% macro still(scene) %}
+<svg class="scene" viewBox="0 0 550 640" aria-hidden="true">
+{% if scene.tower %}<g transform="translate(123 {{ scene.tower.y }})">{{ faces(scene.tower.t, "sheet") }}</g>
+{% else %}{% for slab in scene.slabs|sort(attribute="y", reverse=true) %}<g transform="translate(123 {{ slab.y }})">{{ faces(slab.t, slab.picture) }}</g>
+{% endfor %}{% endif %}
+{% for mark in scene.marks or [] %}<g class="mark" transform="translate(123 {{ mark.y }})">{{ outline(mark) }}</g>{% endfor %}
+{% for group in scene.labels or [] %}<g class="label" transform="translate(123 {{ "%.1f"|format(group.y + 72) }})">{{ label(group.kg, group.name) }}</g>{% endfor %}
+</svg>
+{% endmacro %}

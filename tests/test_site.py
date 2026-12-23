@@ -8,10 +8,9 @@ from pytest import approx
 
 from conftest import ROOT
 from lca.cli import main
-from lca.impacts import calculate
 from lca.report import gather
-from lca.site import cases, flow, histogram, stack, waterfall, whole_dots, write_site
-from lca.study import LcaError, load_study
+from lca.site import cases, flow, histogram, waterfall, whole_dots, write_site
+from lca.study import load_study
 
 
 @pytest.fixture(scope="module")
@@ -25,16 +24,14 @@ def facts(laptop):
 
 
 @pytest.fixture(scope="module")
-def page(laptop, tmp_path_factory):
+def story(laptop, tmp_path_factory):
     folder = tmp_path_factory.mktemp("site")
     return write_site(laptop, [load_study(ROOT / "studies" / "tire")], folder, runs=200)
 
 
-def test_layers_add_up_to_the_footprint(facts):
-    layers = {layer["name"]: layer["kg"] for layer in stack(facts["results"])}
-    assert layers["Display"] == approx(36.2 + 0.25 * 1.40276667)
-    assert layers["Chips and boards"] == approx(12 * 2.8 + 0.03 * 179)
-    assert sum(layers.values()) == approx(facts["baseline"])
+@pytest.fixture(scope="module")
+def page(story):
+    return story.parent / "study.html"
 
 
 def test_waterfall_steps_connect(facts):
@@ -69,11 +66,13 @@ def test_scenario_stages_keep_their_labels(laptop, facts, page):
     assert dict(sent["cases"][0]["stages"])["Component"] == approx(89.74, abs=0.005)
 
 
-def test_page_is_self_contained_and_careful(page):
-    text = page.read_text(encoding="utf-8")
+@pytest.mark.parametrize(("name", "scripts"), [("index.html", 3), ("study.html", 2)])
+def test_page_is_self_contained_and_careful(story, name, scripts):
+    text = (story.parent / name).read_text(encoding="utf-8")
     assert not re.findall(r'(?:src|@import|url\()\s*=?\s*["\']?https?:', text)
     assert "<link" not in text
-    assert text.count("<script") == 2  # the data and the one script
+    # The data and the page's own script; the story also says early on that scripts work.
+    assert text.count("<script") == scripts
     lowered = text.lower()
     assert "compliant" not in lowered and "certified" not in lowered
     for supplier in ("CATL", "Foxconn", "Hydro"):
@@ -82,13 +81,16 @@ def test_page_is_self_contained_and_careful(page):
 
 def test_every_local_link_exists(page):
     linked = set()
-    for file in (page, page.parent / "download.html"):
+    for file in (page, page.parent / "index.html", page.parent / "download.html"):
         text = file.read_text(encoding="utf-8")
         links = [link for link in re.findall(r'href="([^"]+)"', text) if "://" not in link]
         for link in links:
-            assert link.startswith("#") and f'id="{link[1:]}"' in text or (page.parent / link).exists()
+            name, _, place = link.partition("#")
+            target = page.parent / name if name else file
+            assert target.exists(), link
+            assert not place or f'id="{place}"' in target.read_text(encoding="utf-8"), link
         linked.update(links)
-    assert {"report.html", "tire/report.html", "download.html", "lca-blank.xlsx", "lca-laptop.xlsx",
+    assert {"study.html", "report.html", "tire/report.html", "download.html", "lca-blank.xlsx", "lca-laptop.xlsx",
             "lca-program.zip"} <= linked
 
 
@@ -106,11 +108,6 @@ def test_other_products_are_refused_politely(tmp_path, capsys):
     assert not (tmp_path / "site").exists()
 
 
-def test_the_drawing_needs_the_laptop_parts(small_study):
-    with pytest.raises(LcaError, match="needs the part 'Display'"):
-        stack(calculate(small_study))
-
-
 def test_the_navigation_leads_somewhere(page):
     text = page.read_text(encoding="utf-8")
     bar = re.search(r'<nav class="contents".*?</nav>', text, re.DOTALL)[0]
@@ -123,3 +120,24 @@ def test_no_iso_sentence_without_a_functional_unit(laptop):
     assert gather(laptop, runs=10)["follows_iso"]
     unstated = replace(laptop, info={**laptop.info, "functional_unit": ""})
     assert not gather(unstated, runs=10)["follows_iso"]
+
+
+def test_the_story_has_a_scene_for_every_part_and_a_card_for_every_button(story):
+    text = story.read_text(encoding="utf-8")
+    sent = json.loads(re.search(r'<script id="data"[^>]*>(.*?)</script>', text, re.DOTALL)[1])
+    beats = re.findall(r'<section class="beat[^"]*" id="(\w+)"', text)
+    assert [scene["id"] for scene in sent["scenes"]] == beats
+    buttons = re.findall(r'data-card="(\w+)"', text)
+    layers = re.findall(r'data-(?:layer|block)="(\w+)"', text)
+    assert len(buttons) == 5
+    assert all(f'id="card-{name}"' in text for name in buttons + layers)
+    # Without JavaScript every part shows its own finished drawing.
+    assert text.count("<noscript><svg") + text.count("<noscript>\n<svg") == len(beats)
+
+
+def test_the_story_is_short(story):
+    """A newcomer reads one idea at a time."""
+    text = re.sub(r"<noscript>.*?</noscript>", "", story.read_text(encoding="utf-8"), flags=re.DOTALL)
+    for beat in re.findall(r'<section class="beat.*?</section>', text, re.DOTALL):
+        said = re.sub(r"<fieldset.*?</fieldset>|<h[12]>.*?</h[12]>|<[^>]+>", " ", beat, flags=re.DOTALL)
+        assert len(said.split()) <= 55, said

@@ -1,7 +1,7 @@
-"""Build the website: one page that tells the laptop's story with the study's own numbers.
+"""Build the website: the laptop's story, and the full study behind it.
 
-Every figure on the page comes from the calculation. Python draws the finished charts, so the page
-also works without JavaScript; the script only replays how they came about.
+Every figure on the pages comes from the calculation. Python draws the finished charts, so the pages
+also work without JavaScript; the scripts only move what is already there.
 """
 
 import zipfile
@@ -12,18 +12,9 @@ from lca.library import library_factors
 from lca.report import gather, page_environment, write_report, write_table
 from lca.scenarios import all_versions
 from lca.screening import BLANK_NAME, write_blank, write_workbook
+from lca.story import cards, fixes, pieces, scenes
 from lca.study import LcaError, Study
 
-# The layers of the opening drawing, from top to bottom. Parts that are not named here end up in
-# the last layer, so the layers always add up to the whole footprint.
-LAYERS = (
-    ("Display", "screen", ("Display", "Display cover glass")),
-    ("Keyboard", "keys", ("Keyboard and small modules", "Keycaps and internal mounts")),
-    ("Chips and boards", "chips", ("Chips", "Circuit boards")),
-    ("Battery", "cells", ("Battery",)),
-    ("Aluminium case", "case", ("Aluminium enclosure",)),
-    ("Charging", "plug", ("Charging the laptop",)),
-)
 SHORT_NAMES = {
     "Aluminium enclosure": "Aluminium case",
     "Keyboard and small modules": "Keyboard, modules",
@@ -43,11 +34,14 @@ BIN = 3  # kg CO2e per bar of the uncertainty chart
 
 
 def write_site(study: Study, examples: list[Study], out: Path, runs: int = 10_000) -> Path:
-    """Write index.html with the reports and tables it links to."""
+    """Write the story (index.html), the study (study.html) and the files they link to."""
     facts = gather(study, runs)
     if not facts["changes"] or not facts["scenarios"]:
         raise LcaError("the website needs a study with an original, a change log and scenarios")
-    layers = stack(facts["results"])
+    story = {
+        "parts": pieces(facts["results"]), "scenes": scenes(study, facts), "cards": cards(facts),
+        "fixes": fixes(facts),
+    }
 
     write_report(study, out, facts=facts)
     write_table(study, out)
@@ -59,15 +53,16 @@ def write_site(study: Study, examples: list[Study], out: Path, runs: int = 10_00
 
     environment = page_environment()
     environment.filters["short"] = short
-    page = environment.get_template("site.html.j2").render(
+    options = cases(study, facts)
+    full = environment.get_template("site.html.j2").render(
         **facts,
-        layers=layers,
         waterfall=waterfall(facts),
         flows=[flow(facts["results"], 900), flow(facts["results"], 360)],
-        cases=cases(study, facts),
+        cases=options,
         histogram=histogram(facts["spread"]),
         examples=[(example, example.folder.resolve().name) for example in examples],
     )
+    page = environment.get_template("story.html.j2").render(**facts, **story, cases=options)
     factors = library_factors()
     download = environment.get_template("download.html.j2").render(
         study=study,
@@ -76,6 +71,7 @@ def write_site(study: Study, examples: list[Study], out: Path, runs: int = 10_00
         grids=sum(key.startswith("GRID_") for key in factors) - 2,
     )
     (out / "download.html").write_text(download, encoding="utf-8")
+    (out / "study.html").write_text(full, encoding="utf-8")
     path = out / "index.html"
     path.write_text(page, encoding="utf-8")
     return path
@@ -100,19 +96,6 @@ def pack_program(path: Path) -> None:
 def short(kg: float) -> str:
     """Whole kilograms from 100 up, otherwise one decimal. site.js rounds the same way."""
     return f"{kg:,.0f}" if abs(kg) >= 100 else f"{kg:.1f}"
-
-
-def stack(results: list[Result]) -> list[dict]:
-    """The layers of the drawing. Their thickness is their climate impact."""
-    kilos = {result.line.part: result.climate for result in results}
-    layers = []
-    for name, picture, parts in LAYERS:
-        missing = [part for part in parts if part not in kilos]
-        if missing:
-            raise LcaError(f"the website draws a laptop and needs the part '{missing[0]}'")
-        layers.append({"name": name, "picture": picture, "kg": sum(map(kilos.pop, parts))})
-    layers.append({"name": "Everything else", "picture": "box", "kg": sum(kilos.values())})
-    return layers
 
 
 def waterfall(facts: dict) -> list[dict]:

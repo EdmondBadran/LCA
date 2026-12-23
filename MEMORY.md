@@ -116,8 +116,18 @@ The new study has its own conclusions, and a test checks that they match the num
 
 Decided 2026-12-12. The workbook's hidden personal metadata was replaced with generic values.
 
-## Motion answers the reader, and nothing slides in on scroll
+## The website opens with a story that follows the scroll
 
-Decided 2026-12-21. Movement is short and shows what changed: a marker, a highlight, a count. Rejected:
+Edmond could not follow the first page: it gave the answer before the question and used a new kind of
+chart in every section. On 2026-12-22 he chose one drawing that changes as the text scrolls, over a Next
+button (recommended, because each press makes one change) and over the old page with better pop-ups. The
+design is in [docs/STORY.md](docs/STORY.md). The old page is kept as the full study.
+**Rejected:** an animation library (too much for six simple changes), drawings tied to the exact scroll
+position (a reader could stop halfway through a change), and letting readers make the corrections in any
+order (the totals in between would be false).
+
+## Motion answers the reader, and text never slides in
+
+Decided 2026-12-21; since 2026-12-22 the story's drawing also answers to scrolling. Movement is short and shows what changed: a marker, a highlight, a count. Rejected:
 an animation library, section fade-ins, menus that hide on scroll and buttons that follow the pointer.
 They add weight or hide things without helping anyone read the study.

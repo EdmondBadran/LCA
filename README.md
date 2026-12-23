@@ -4,7 +4,7 @@ I started with an Excel workbook that put a 13-inch laptop at 368 kg CO2e, once 
 formulas was fixed (it showed 371). This project is what happened when I took that number seriously. The corrected answer is **135 kg CO2e over four years of
 use**, with a 95% range of 117 to 167.
 
-**[See the animated study](https://edmondbadran.github.io/LCA/)**, or
+**[See the two-minute story](https://edmondbadran.github.io/LCA/)**, or
 [assess your own product](https://edmondbadran.github.io/LCA/download.html). New to life-cycle
 assessment? Read the [walkthrough](docs/WALKTHROUGH.md), ten minutes in plain English.
 

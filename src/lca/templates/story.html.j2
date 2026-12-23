@@ -1,0 +1,180 @@
+{% from "pictures.html.j2" import faces, outline, label, still %}
+{% set drawn = {} %}{% for scene in scenes %}{% set _ = drawn.update({scene.id: scene}) %}{% endfor %}
+{% set spoken = {"freight": "Shipping is counted as weight times distance. The spreadsheet held only the distance.",
+  "size": "It was entered as 600 watt-hours. A laptop this size holds about 60.",
+  "missing": "The display, the charger, the charging and the disposal were not counted. Adding them brings the total up again.",
+  "factors": "How much one kilogram or one piece of something pollutes now comes from published data, where it exists. That leaves " ~ baseline|short ~ " kg."} %}
+{% macro percent(kg) %}{{ "%.0f"|format(100 * kg / baseline) }}%{% endmacro %}
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>What one laptop does to the climate</title>
+<meta name="description" content="A two-minute story about the climate footprint of a 13-inch laptop: {{ baseline|short }} kg CO2e over four years, where it comes from and what would reduce it.">
+<style>
+{% include "site.css" %}
+{% include "story.css" %}
+</style>
+<script>document.documentElement.classList.add("js");</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the story</a>
+<nav class="path" aria-label="Parts of the story">
+  <div>
+    <ol>
+      {% for target, name in [("meet", "The laptop"), ("open", "Its parts"), ("life", "Its life"), ("mistakes", "The mistakes"), ("change", "What if"), ("sure", "How sure")] %}
+      <li><a href="#{{ target }}"><span>{{ name }}</span></a></li>
+      {% endfor %}
+    </ol>
+    <a href="study.html">Full study</a>
+  </div>
+</nav>
+<main id="main">
+<div class="tale">
+  <div class="stage">
+    <p class="readout"><strong><span id="total">{{ baseline|short }}</span> kg CO2e</strong> <span id="readout-note"></span></p>
+    <svg id="drawing" class="scene" viewBox="0 0 550 640" role="group" aria-label="Drawing of the laptop. Use the up and down arrow keys to move between its layers.">
+      <g id="tower" class="away" transform="translate(123 0)">{{ faces(100, "sheet") }}</g>
+      <g id="slabs">
+      {% for part in parts|reverse %}
+      {% set slab = drawn.open.slabs[loop.revindex0] %}
+      <g class="slab" data-index="{{ loop.revindex0 }}" data-layer="{{ part.layer }}" data-block="{{ part.block }}" transform="translate(123 {{ slab.y }})">{{ faces(slab.t, part.picture) }}</g>
+      {% endfor %}
+      </g>
+      {% for group in drawn.open.labels + drawn.life.labels %}
+      <g class="label away" data-id="{{ group.id }}" transform="translate(123 {{ group.y + 72 }})">{{ label(group.kg, group.name) }}</g>
+      {% endfor %}
+      <g class="mark away" transform="translate(123 0)">{{ outline({"kg": 0, "text": ""}) }}</g>
+      <g class="mark away" transform="translate(123 0)">{{ outline({"kg": 0, "text": ""}) }}</g>
+    </svg>
+  </div>
+
+  <div class="beats">
+    <section class="beat" id="meet">
+      <h1>How much climate pollution does one laptop cause?</h1>
+      <p>We measure it in <strong>kg CO2e</strong>: all greenhouse gases, counted as the amount of CO2 that warms the climate as much.</p>
+      <p>This one has a 13-inch screen and is used for four years.</p>
+      <p class="actions"><a class="button" href="#open">Open the laptop</a> <a href="study.html">Skip to the full study</a></p>
+      <p class="byline">A two-minute story by {{ study.info.owner }}. Scroll to follow it.</p>
+      <noscript>{{ still(drawn.meet) }}</noscript>
+    </section>
+
+    <section class="beat" id="open">
+      <h2>Every part has a footprint</h2>
+      <p>The thicker the layer, the more climate pollution it causes. Together they make <strong>{{ baseline|short }} kg CO2e</strong>.</p>
+      <p>The display, the chips and the boards are more than half of it.</p>
+      <p class="hint js-only">Press a layer to see why.</p>
+      <noscript>{{ still(drawn.open) }}</noscript>
+    </section>
+
+    <section class="beat" id="life">
+      {% set after = stages["Use"] + stages["End-of-Life"] %}
+      <h2>Most of it happens before you switch it on</h2>
+      <p>The same layers, sorted by when they happen. Making and shipping the laptop is <strong>{{ percent(baseline - after) }}</strong> of the total.</p>
+      <p>Four years of charging is only {{ percent(stages["Use"]) }}.</p>
+      <p class="hint js-only">Press a stage of its life to see what is in it.</p>
+      <noscript>{{ still(drawn.life) }}</noscript>
+    </section>
+
+    <section class="beat" id="mistakes">
+      <h2>But the first answer was {{ original_total|short }} kg</h2>
+      <p>This study began as an Excel spreadsheet. Its answer was almost three times too high.</p>
+      <p>Four groups of corrections put it right. Scroll to make them, one at a time.</p>
+      <noscript>{{ still(drawn.mistakes) }}</noscript>
+    </section>
+
+    {% for fix in fixes %}
+    <section class="beat fix" id="{{ fix.id }}">
+      <p class="count">Correction {{ loop.index }} of {{ fixes|length }}</p>
+      <h2>{{ fix.name }}</h2>
+      <p class="effect {{ "up" if fix.effect > 0 else "down" }}">{{ fix.effect|signed }} kg</p>
+      <p>{{ spoken[fix.id] }}</p>
+      <p class="actions js-only"><button type="button" data-card="{{ fix.id }}">See what changed</button></p>
+      <noscript>{{ still(drawn[fix.id]) }}</noscript>
+    </section>
+    {% endfor %}
+
+    <section class="beat" id="change">
+      <h2>What would help most?</h2>
+      <p>Keeping the laptop longer beats a cleaner material. Try it: every option covers the same four years of use.</p>
+      <fieldset class="js-only">
+        <legend class="unseen">Change the laptop</legend>
+        <div class="choices">
+        {% for case in cases %}
+        <label><input type="radio" name="case" value="{{ loop.index0 }}" autocomplete="off"{{ " checked" if loop.first }}><span>{{ case.name }}</span></label>
+        {% endfor %}
+        </div>
+      </fieldset>
+      <p id="case-text" class="js-only">{{ cases[0].description }}</p>
+      <p class="unseen" id="case-spoken" aria-live="polite"></p>
+      <noscript>{{ still(drawn.change) }}
+        <ul>{% for case in cases %}<li>{{ case.name }}: {{ case.climate|short }} kg CO2e</li>{% endfor %}</ul>
+      </noscript>
+    </section>
+
+    <section class="beat" id="sure">
+      <h2>How sure is {{ baseline|short }}?</h2>
+      <p>Nobody knows every number exactly. So the program worked out the answer {{ "{:,}".format(runs) }} times, each time with slightly different ones.</p>
+      <p>95% of the answers lie between <strong>{{ spread.low|short }} and {{ spread.high|short }} kg</strong>. Some small parts are not counted, so the truth is more likely higher than lower.</p>
+      <p class="actions"><button type="button" class="js-only" data-card="sure">How the test works</button></p>
+      <noscript>{{ still(drawn.sure) }}</noscript>
+    </section>
+  </div>
+</div>
+
+<section class="ending" aria-labelledby="next">
+  <h2 id="next">Where to next?</h2>
+  <div class="doors">
+    <a href="study.html"><strong>See the full study</strong><span>Every chart, number, method and source behind this story.</span></a>
+    <a href="download.html"><strong>Try your own product</strong><span>Download the free program or the Excel workbook, and assess anything you like.</span></a>
+  </div>
+  <p class="byline">This is a screening study, and nobody independent has reviewed it. <a href="report.html">Read the report</a> or <a href="https://github.com/EdmondBadran/LCA">see the code</a>.</p>
+</section>
+
+<section class="details" aria-label="Details">
+  <h2>The details</h2>
+  {% macro origin(cited) %}{% if cited.url is web_link %}<a href="{{ cited.url }}">{{ cited.name }}</a>{% else %}{{ cited.name }}{% endif %}{% endmacro %}
+  {% for card in cards %}
+  <article class="card" id="card-{{ card.id }}">
+    <h3 tabindex="-1">{{ card.name }}</h3>
+    {% if card.rows %}
+    <p class="amount"><strong>{{ card.kg|short }} kg CO2e</strong> {{ percent(card.kg) }} of the total</p>
+    <p>{{ card.text }}</p>
+    <ul class="sums">
+      {% for row in card.rows %}{% set result = row.result %}
+      <li><b>{{ result.line.part }}</b>
+        <span>{{ result.amount|num }} {{ result.line.unit }} x {{ result.factor.climate|num }} = {{ "%.2f"|format(result.climate) if result.climate < 1 else result.climate|short }} kg</span>
+        <small>Amount: {{ origin(row.amount_from) }}. Footprint of one {{ result.line.unit }}: {{ origin(row.factor_from) }}.</small></li>
+      {% endfor %}
+    </ul>
+    {% else %}
+    <p class="amount"><strong>{{ card.kg|signed }} kg CO2e</strong> from {{ card.before|short }} to {{ card.after|short }}</p>
+    <ul class="sums">
+      {% for change in card.changes %}
+      <li><b>{{ change.part }}</b> <span>{{ change.effect|signed }} kg</span>
+        <small>{{ change.before }} became {{ change.after }}. {{ change.reason }}</small></li>
+      {% endfor %}
+    </ul>
+    {% endif %}
+    <p><a href="study.html#{{ card.more }}">See it in the full study</a></p>
+  </article>
+  {% endfor %}
+  <article class="card" id="card-sure">
+    <h3 tabindex="-1">How the test works</h3>
+    <p>Every amount has a low and a high value, and every source gets scores for how reliable, recent and fitting it is. Weak sources may move further.</p>
+    <p>The program picks a value for each at random and adds everything up. After {{ "{:,}".format(runs) }} rounds you can see which answers are common and which are rare.</p>
+    <p>The footprint of the chips moves the answer most, because free data on chips is thin.</p>
+    <p><a href="study.html#sure">See it in the full study</a></p>
+  </article>
+</section>
+</main>
+<dialog id="card" aria-labelledby="card-title"><button type="button" class="close">Close</button><div class="inside"></div></dialog>
+{% include "footer.html.j2" %}
+{% set data = {"scenes": scenes, "cases": cases} %}
+<script id="data" type="application/json">{{ data|tojson }}</script>
+<script>
+{% include "story.js" %}
+</script>
+</body>
+</html>

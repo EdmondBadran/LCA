@@ -1,6 +1,6 @@
 # Design: the website as a story
 
-Status: waiting for Edmond's approval (2026-12-22). Nothing here is built yet.
+Status: approved by Edmond on 2026-12-22 and built on the branch `story-page`. Not published yet.
 
 ## Why
 
@@ -24,7 +24,7 @@ be pressed.
 | 1. Meet the laptop | How much climate pollution does one laptop cause? CO2e in one sentence. | A closed laptop | Opens it, by moving to step 2 |
 | 2. Open it | Every part has a footprint. The thicker the layer, the bigger it is. Total: 135 kg. | Comes apart into its seven layers | A layer opens a card |
 | 3. Follow its life | About 84% has happened before it is first switched on. | The layers regroup into five blocks: materials and parts, assembly, packing and shipping, use, disposal | A block opens a card |
-| 4. Find the mistakes | The first spreadsheet said 368 kg. Four groups of fixes lead to 135. | A tall 368 block shrinks and grows, one fix at a time | A fix opens a card with the reason |
+| 4. Find the mistakes | The first spreadsheet said 368 kg. Four groups of fixes lead to 135. | A tall 368 block shrinks and grows. Each fix has its own short text, so the reader makes it by scrolling | A fix opens a card with the reason |
 | 5. Change it yourself | What would help most? A longer life beats a cleaner material. | The layers get thinner or thicker | Buttons choose the scenario |
 | 6. How sure are we? | Between 117 and 167 in 95% of test runs, and what is left out. | A band around 135 | A card explains the test runs |
 
@@ -53,7 +53,7 @@ button, Escape or a press outside. On a phone it rises from the bottom.
 - Everything works by keyboard and touch. Things that can be pressed look like it.
 - With reduced motion the drawing changes without movement. Without JavaScript each step shows its own
   finished picture, and the cards are ordinary text.
-- One idea per step and at most about 40 words, with no unexplained term.
+- One idea per step and at most about 50 words, with no unexplained term.
 - Every number comes from the calculation. Python supplies the layers of each scenario.
 - The page stays self-contained: one built-in script, no library, no tracking.
 

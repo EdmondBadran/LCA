@@ -20,67 +20,6 @@ function animate(name, seconds, draw) {
   running[name] = requestAnimationFrame(step);
 }
 
-// Opening: a closed laptop comes apart, and each layer grows to the size of its footprint.
-const drawing = document.getElementById("laptop");
-const layers = find(".layer", drawing).reverse().map((group) => ({
-  group,
-  y: Number(group.dataset.y),
-  thickness: Number(group.dataset.t),
-  left: group.querySelector(".left"),
-  right: group.querySelector(".right"),
-  label: group.querySelector(".label"),
-}));
-function openLaptop(t) {
-  const open = ease(t);
-  const thin = 7;
-  const middle = drawing.viewBox.baseVal.height / 2 - 90;
-  layers.forEach((layer, index) => {
-    const thick = thin + (layer.thickness - thin) * open;
-    const closed = middle + index * thin;
-    layer.group.setAttribute("transform", `translate(123 ${closed + (layer.y - closed) * open})`);
-    layer.left.setAttribute("points", `-119,50.4 51,122.4 51,${122.4 + thick} -119,${50.4 + thick}`);
-    layer.right.setAttribute("points", `51,122.4 170,72 170,${72 + thick} 51,${122.4 + thick}`);
-    layer.label.setAttribute("transform", `translate(0 ${72 + thick / 2})`);
-    layer.label.style.opacity = Math.max(0, (t - 0.75) * 4);
-  });
-  document.getElementById("count").textContent = Math.round(data.total * open);
-}
-
-// Afterwards the stack can be explored: by pointing, by tapping, or with the arrow keys.
-const note = document.getElementById("layer-note");
-const usualNote = note.textContent;
-function pickLayer(chosen) {
-  drawing.classList.toggle("busy", chosen !== null);
-  layers.forEach(({ group }, index) => {
-    group.classList.toggle("picked", index === chosen);
-    group.classList.toggle("above", chosen !== null && index < chosen);
-  });
-  note.textContent = chosen === null ? usualNote : layers[chosen].group.dataset.note;
-}
-drawing.classList.add("explored");
-drawing.setAttribute("role", "group");
-layers.forEach(({ group }, index) => {
-  group.setAttribute("role", "img");
-  group.setAttribute("aria-label", group.dataset.note);
-  group.setAttribute("tabindex", index === 0 ? 0 : -1);
-  group.addEventListener("pointerenter", () => pickLayer(index));
-  group.addEventListener("click", () => pickLayer(index));
-  group.addEventListener("focus", () => pickLayer(index));
-  group.addEventListener("blur", () => pickLayer(null));
-  group.addEventListener("keydown", (event) => {
-    const next = layers[index + { ArrowDown: 1, ArrowUp: -1 }[event.key]];
-    if (event.key === "Escape") group.blur();
-    if (!next) return;
-    event.preventDefault();
-    group.setAttribute("tabindex", -1);
-    next.group.setAttribute("tabindex", 0);
-    next.group.focus();
-  });
-});
-drawing.addEventListener("pointerleave", (event) => {
-  if (event.pointerType === "mouse") pickLayer(null);
-});
-
 // Change log: one correction after another, each starting where the last one ended.
 const falls = find("#changes .fall").map((row) => {
   const bar = row.querySelector(".track i");
@@ -213,14 +152,12 @@ addEventListener("resize", () => markChapter(true));
 markChapter(true);
 
 const plays = {
-  laptop: () => animate("laptop", 2.6, openLaptop),
   changes: () => animate("changes", 5, dropTotal),
   flow: sendDots,
   sure: countRuns,
 };
 if (!still.matches) {
   const targets = {
-    laptop: drawing,
     changes: document.querySelector(".falls"),
     flow: visibleFlow(),
     sure: document.querySelector(".columns"),
