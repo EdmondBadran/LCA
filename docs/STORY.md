@@ -1,7 +1,7 @@
 # Design: the website as a story
 
 Status: approved by Edmond and published on 2026-12-22. The waiting text and the guide were added at his
-request and published on 2026-12-23. The shared phone screen came after that and is not published yet.
+request and published on 2026-12-23. The shared phone screen followed the same day.
 
 ## Why
 
